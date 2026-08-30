@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gap and Growth</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --navy:#152238;
+  --navy-2:#1f3252;
+  --gold:#b9924a;
+  --gold-light:#e4cd9a;
+  --paper:#f6f4ef;
+  --paper-2:#ffffff;
+  --ink:#1c2230;
+  --ink-soft:#5b6272;
+  --line:#dcd6c8;
+  --secure:#2f7a4f;
+  --secure-bg:#e6f2ea;
+  --developing:#a9761c;
+  --developing-bg:#faf1de;
+  --gap:#b23a3a;
+  --gap-bg:#fbe9e8;
+  --radius:10px;
+  --serif:'Source Serif 4','Iowan Old Style',Georgia,serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  min-height:100vh;
+}
+@font-face{font-family:'Source Serif 4';src:local('Georgia');}
+h1,h2,h3,h4{font-family:var(--serif); font-weight:600; margin:0 0 8px 0; letter-spacing:-0.01em;}
+p{margin:0 0 10px 0; line-height:1.55;}
+button{font-family:var(--sans); cursor:pointer;}
+input,select,textarea{font-family:var(--sans);}
+::selection{background:var(--gold-light);}
+
+/* ---------- Access gate ---------- */
+#gate{
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(185,146,74,0.16), transparent 60%),
+    linear-gradient(180deg,var(--navy) 0%, var(--navy-2) 100%);
+  padding:24px;
+}
+.gate-card{
+  background:var(--paper-2); border-radius:16px; width:100%; max-width:420px;
+  padding:38px 36px 32px; box-shadow:0 30px 80px rgba(0,0,0,0.35);
+  border-top:4px solid var(--gold);
+}
+.gate-brand{display:flex; align-items:center; gap:12px; margin-bottom:22px;}
+.ring-mark{width:40px;height:40px;flex:0 0 auto;}
+.gate-brand-text .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+.gate-brand-text h1{font-size:22px; margin:2px 0 0;}
+.gate-card label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin:16px 0 6px; text-transform:uppercase; letter-spacing:.05em;}
+.gate-card input{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:8px; font-size:14.5px; background:#fbfaf7;}
+.gate-card input:focus{outline:2px solid var(--gold-light); border-color:var(--gold);}
+.gate-btn{width:100%; margin-top:22px; background:var(--navy); color:#fff; border:none; padding:13px; border-radius:8px; font-size:14.5px; font-weight:600; letter-spacing:.02em;}
+.gate-btn:hover{background:var(--navy-2);}
+.gate-note{font-size:12px; color:var(--ink-soft); margin-top:16px; line-height:1.5;}
+.gate-error{color:var(--gap); font-size:13px; margin-top:10px; display:none;}
+
+/* ---------- Shell ---------- */
+#shell{display:none; min-height:100vh; flex-direction:column;}
+header.top{
+  background:var(--navy); color:#fff; padding:14px 26px; display:flex; align-items:center; justify-content:space-between; gap:18px;
+  border-bottom:3px solid var(--gold);
+}
+.brand-row{display:flex; align-items:center; gap:12px;}
+.brand-row img.school-logo{height:40px; width:auto; border-radius:4px; background:#fff; padding:3px;}
+.brand-row .logo-fallback{width:40px;height:40px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:15px;}
+.brand-text .eyebrow{font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--gold-light); font-weight:600;}
+.brand-text h1{font-size:19px; color:#fff; margin:1px 0 0;}
+.top-right{display:flex; align-items:center; gap:14px; font-size:12.5px; color:#cdd3de;}
+.logo-upload-btn{background:transparent; border:1px solid rgba(255,255,255,0.28); color:#e9ecf2; padding:7px 12px; border-radius:7px; font-size:12px;}
+.logo-upload-btn:hover{border-color:var(--gold);}
+
+nav.tabs{display:flex; gap:2px; background:var(--navy-2); padding:0 22px; overflow-x:auto;}
+nav.tabs button{
+  background:none; border:none; color:#c6cbd6; padding:13px 16px; font-size:13.5px; font-weight:600;
+  border-bottom:3px solid transparent; white-space:nowrap; letter-spacing:.01em;
+}
+nav.tabs button.active{color:#fff; border-bottom-color:var(--gold);}
+nav.tabs button:hover{color:#fff;}
+
+main{flex:1; padding:28px 26px 60px; max-width:1180px; width:100%; margin:0 auto;}
+.card{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:20px;}
+.card h2{font-size:20px; display:flex; align-items:center; gap:10px;}
+.card h2 .num{font-family:var(--mono); font-size:12px; color:var(--gold); border:1px solid var(--gold-light); border-radius:20px; padding:2px 9px;}
+.muted{color:var(--ink-soft); font-size:13.5px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr;}}
+.field label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;}
+.field input,.field select,.field textarea{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:7px; font-size:14px; background:#fbfaf7;}
+.field textarea{min-height:70px; resize:vertical;}
+.btn{border:none; border-radius:7px; padding:10px 18px; font-size:13.5px; font-weight:600; letter-spacing:.01em;}
+.btn-primary{background:var(--navy); color:#fff;}
+.btn-primary:hover{background:var(--navy-2);}
+.btn-gold{background:var(--gold); color:#2a2110;}
+.btn-gold:hover{background:#a6813d;}
+.btn-ghost{background:transparent; border:1px solid var(--line); color:var(--ink);}
+.btn-ghost:hover{border-color:var(--navy);}
+.btn-danger{background:transparent; border:1px solid var(--gap); color:var(--gap);}
+.btn-row{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+
+table{width:100%; border-collapse:collapse; font-size:13.5px;}
+th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); border-bottom:2px solid var(--line); padding:8px 10px;}
+td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.pill{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:700; letter-spacing:.02em;}
+.pill.secure{background:var(--secure-bg); color:var(--secure);}
+.pill.developing{background:var(--developing-bg); color:var(--developing);}
+.pill.gap{background:var(--gap-bg); color:var(--gap);}
+.pill.na{background:#eee; color:#888;}
+
+.student-row{display:flex; justify-content:space-between; align-items:center; padding:13px 4px; border-bottom:1px solid var(--line); cursor:pointer;}
+.student-row:hover{background:#faf8f3;}
+.student-row:last-child{border-bottom:none;}
+.student-name{font-weight:600; font-size:14.5px;}
+.student-meta{font-size:12px; color:var(--ink-soft);}
+.chip{font-size:11px; padding:2px 9px; border-radius:20px; background:#eee; color:#555; margin-left:6px;}
+
+.q-block{border:1px solid var(--line); border-radius:9px; padding:14px 16px; margin-bottom:10px; background:#fdfcf9;}
+.q-block .q-head{display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:6px;}
+.q-num{font-family:var(--mono); font-size:11.5px; color:var(--gold); font-weight:700;}
+.q-text{font-size:14px; margin-bottom:8px;}
+.q-domain{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft);}
+.mark-input{width:70px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13.5px;}
+.skip-btn{font-size:11px; background:none; border:1px dashed var(--line); border-radius:6px; padding:4px 9px; color:var(--ink-soft); margin-left:8px;}
+.skip-btn.active{border-color:var(--gap); color:var(--gap);}
+.passage{background:#fbfaf5; border:1px solid var(--line); border-radius:9px; padding:16px 18px; margin-bottom:16px; font-size:13.5px; line-height:1.7; max-height:340px; overflow-y:auto;}
+.passage h4{font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--gold); margin-bottom:6px;}
+
+.rubric-table td, .rubric-table th{text-align:center;}
+.rubric-table td:first-child, .rubric-table th:first-child{text-align:left;}
+.rubric-score{width:44px; padding:6px; text-align:center; border:1px solid var(--line); border-radius:6px;}
+
+.target-card{border:1px solid var(--line); border-radius:9px; padding:16px 18px; margin-bottom:12px; position:relative;}
+.target-card .rank{position:absolute; top:-10px; left:14px; background:var(--gold); color:#2a2110; font-size:11px; font-weight:700; padding:2px 10px; border-radius:20px;}
+.target-wording{font-size:14.5px; font-weight:600; margin:6px 0 8px;}
+.target-meta{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
+.status-select{padding:7px 10px; border:1px solid var(--line); border-radius:7px; font-size:13px;}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--ink-soft);}
+.empty-state h3{color:var(--ink); font-size:17px;}
+
+/* Report */
+#reportRoot{background:#fff;}
+.report-page{background:#fff; max-width:840px; margin:0 auto; padding:0; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+.report-header{background:var(--navy); color:#fff; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:5px solid var(--gold);}
+.report-header .rh-left{display:flex; align-items:center; gap:16px;}
+.report-header img.school-logo{height:52px; background:#fff; border-radius:6px; padding:4px;}
+.report-header .logo-fallback{width:52px;height:52px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:18px;}
+.report-header h2{color:#fff; font-size:22px; margin:0;}
+.report-header .eyebrow{color:var(--gold-light); font-size:11px; text-transform:uppercase; letter-spacing:.13em; font-weight:600;}
+.report-header .rh-right{text-align:right; font-size:12px; color:#cdd3de;}
+.report-body{padding:30px 32px;}
+.report-body h3{font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--navy); border-bottom:2px solid var(--gold-light); padding-bottom:6px; margin:26px 0 12px;}
+.report-body h3:first-child{margin-top:0;}
+.info-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:6px;}
+.info-grid .ig{font-size:12px;}
+.info-grid .ig .lbl{color:var(--ink-soft); text-transform:uppercase; font-size:10px; letter-spacing:.05em;}
+.info-grid .ig .val{font-weight:600; font-size:13.5px; margin-top:2px;}
+.report-body ul{margin:0 0 8px 20px; padding:0; font-size:13.5px; line-height:1.7;}
+.report-footer{background:#f2efe7; padding:14px 32px; font-size:10.5px; color:#8b8672; border-top:1px solid var(--line);}
+.summary-box{background:#fbfaf5; border-left:3px solid var(--gold); padding:14px 18px; font-size:14px; line-height:1.7; border-radius:0 6px 6px 0;}
+
+@media print{
+  body *{visibility:hidden;}
+  #reportRoot, #reportRoot *{visibility:visible;}
+  #reportRoot{position:absolute; left:0; top:0; width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <svg class="ring-mark" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="#dcd6c8" stroke-width="2.5"/><circle cx="22" cy="22" r="14" fill="none" stroke="#b9924a" stroke-width="2.5" stroke-dasharray="60 40" stroke-linecap="round" transform="rotate(-90 22 22)"/><circle cx="22" cy="22" r="7" fill="#152238"/></svg>
+      <div class="gate-brand-text">
+        <div class="eyebrow">Reigate Grammar School · Riyadh</div>
+        <h1>Gap and Growth</h1>
+      </div>
+    </div>
+    <p class="muted" style="font-size:13.5px;">Years 4–6 intervention assessment &amp; target system. Enter your details and the access code shared with you to continue.</p>
+    <label for="gname">Your name</label>
+    <input id="gname" type="text" placeholder="e.g. Ikram Bensalem">
+    <label for="gemail">School email</label>
+    <input id="gemail" type="email" placeholder="you@rgsriyadh.com">
+    <label for="gcode">Access code</label>
+    <input id="gcode" type="password" placeholder="Enter access code">
+    <div class="gate-error" id="gateError">That access code isn't recognised. Please check with the Inclusion lead.</div>
+    <button class="gate-btn" onclick="attemptEntry()">Enter Gap and Growth</button>
+    <div class="gate-note">This link is shared only with authorised staff. Anyone with the link and code can view and edit pupil records, so keep the code confidential.</div>
+  </div>
+</div>
+
+<div id="shell">
+<header class="top">
+  <div class="brand-row">
+    <div id="headerLogoWrap"><div class="logo-fallback">RGS</div></div>
+    <div class="brand-text">
+      <div class="eyebrow">Reigate Grammar School · Riyadh</div>
+      <h1>Gap and Growth</h1>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="whoami"></span>
+    <button class="logo-upload-btn" onclick="document.getElementById('logoInput').click()">Upload school logo</button>
+    <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"></main>
+</div>
+
+<script>
+/* =========================================================
+   GAP AND GROWTH — DATA MODEL
+   ========================================================= */
+const ACCESS_CODE = "GROWTH2026"; // shared code — change here to update
+
+const SETTINGS = { reviewWeeks: 6, secure: 80, developing: 60 };
+
+/* ---------------- MATHS BANKS ---------------- */
+const MATHS = {
+4: [
+{q:1,domain:"Place Value",code:"PV1",text:"What is the value of the digit 7 in 4,782?",marks:1,answer:"700",skill:"Identify the value of each digit in a four-digit number.",target:"Identify the value of digits in four-digit numbers.",gateway:true},
+{q:2,domain:"Place Value",code:"PV2",text:"Put these numbers in ascending order: 3,905; 3,590; 3,950; 3,509.",marks:1,answer:"3,509; 3,590; 3,905; 3,950",skill:"Order and compare numbers beyond 1,000.",target:"Order and compare four-digit numbers accurately.",gateway:true},
+{q:3,domain:"Place Value",code:"PV3",text:"Round 6,472 to the nearest 100.",marks:1,answer:"6,500",skill:"Round to the nearest 10, 100 or 1,000.",target:"Round whole numbers to the nearest 10, 100 and 1,000.",gateway:true},
+{q:4,domain:"Place Value",code:"PV4",text:"Write the number that is 1,000 more than 5,438.",marks:1,answer:"6,438",skill:"Find 1,000 more or less than a number.",target:"Find 1,000 more or less than a given whole number."},
+{q:5,domain:"Place Value",code:"PV5",text:"Continue the sequence: 25, 50, 75, __, __.",marks:1,answer:"100, 125",skill:"Count in multiples of 25.",target:"Count accurately in multiples of 25 and 1,000."},
+{q:6,domain:"Addition & Subtraction",code:"AS1",text:"Calculate 3,846 + 2,975.",marks:1,answer:"6,821",skill:"Formal addition up to four digits.",target:"Add numbers with up to four digits using a formal written method.",gateway:true},
+{q:7,domain:"Addition & Subtraction",code:"AS2",text:"Calculate 7,002 - 3,658.",marks:1,answer:"3,344",skill:"Formal subtraction up to four digits.",target:"Subtract numbers with up to four digits using a formal written method.",gateway:true},
+{q:8,domain:"Addition & Subtraction",code:"AS3",text:"Estimate 3,921 + 2,143 by rounding each number to the nearest 100.",marks:1,answer:"6,000",skill:"Estimate using rounding.",target:"Use rounding to estimate answers and check whether calculations are reasonable."},
+{q:9,domain:"Addition & Subtraction",code:"AS4",text:"A library had 2,745 books and bought 1,386 more. How many books does it have now?",marks:1,answer:"4,131",skill:"Solve addition problems in context.",target:"Solve one-step and two-step addition and subtraction problems."},
+{q:10,domain:"Multiplication & Division",code:"MD1",text:"7 × 8 = ?",marks:1,answer:"56",skill:"Recall multiplication facts.",target:"Recall multiplication and division facts up to 12 × 12.",gateway:true},
+{q:11,domain:"Multiplication & Division",code:"MD1",text:"96 ÷ 12 = ?",marks:1,answer:"8",skill:"Recall related division facts.",target:"Recall multiplication and division facts up to 12 × 12.",gateway:true},
+{q:12,domain:"Multiplication & Division",code:"MD2",text:"Write all factor pairs of 24.",marks:1,answer:"1×24, 2×12, 3×8, 4×6",skill:"Recognise factor pairs.",target:"Recognise and use factor pairs in calculations."},
+{q:13,domain:"Multiplication & Division",code:"MD3",text:"Calculate 326 × 4.",marks:1,answer:"1,304",skill:"Formal multiplication by one digit.",target:"Multiply two- and three-digit numbers by a one-digit number using a formal method."},
+{q:14,domain:"Multiplication & Division",code:"MD4",text:"168 pencils are shared equally between 6 boxes. How many pencils are in each box?",marks:1,answer:"28",skill:"Apply division in context.",target:"Solve division problems using known facts and place-value strategies."},
+{q:15,domain:"Multiplication & Division",code:"MD5",text:"Without written working, calculate 40 × 6.",marks:1,answer:"240",skill:"Mental multiplication using place value.",target:"Use place value and known facts to calculate mentally."},
+{q:16,domain:"Fractions & Decimals",code:"FD1",text:"Which fraction is equivalent to 1/2: 2/3, 3/6, 4/10 or 5/12?",marks:1,answer:"3/6",skill:"Recognise equivalent fractions.",target:"Recognise and generate common equivalent fractions.",gateway:true},
+{q:17,domain:"Fractions & Decimals",code:"FD2",text:"Calculate 3/8 + 2/8.",marks:1,answer:"5/8",skill:"Add fractions with same denominator.",target:"Add and subtract fractions with the same denominator."},
+{q:18,domain:"Fractions & Decimals",code:"FD3",text:"Write 7/10 as a decimal.",marks:1,answer:"0.7",skill:"Convert tenths to decimals.",target:"Recognise and write decimal equivalents of tenths and hundredths."},
+{q:19,domain:"Fractions & Decimals",code:"FD4",text:"Write the decimal equivalent of 3/4.",marks:1,answer:"0.75",skill:"Know common fraction-decimal equivalence.",target:"Recognise decimal equivalents of 1/4, 1/2 and 3/4."},
+{q:20,domain:"Fractions & Decimals",code:"FD5",text:"Round 6.7 to the nearest whole number.",marks:1,answer:"7",skill:"Round one-decimal-place numbers.",target:"Round decimals with one decimal place to the nearest whole number."},
+{q:21,domain:"Fractions & Decimals",code:"FD6",text:"Which is greater: 0.56 or 0.65?",marks:1,answer:"0.65",skill:"Compare decimals to two places.",target:"Compare decimals with the same number of decimal places."},
+{q:22,domain:"Measurement",code:"ME1",text:"Convert 3 m 45 cm to centimetres.",marks:1,answer:"345 cm",skill:"Convert common metric units.",target:"Convert between common units of measure."},
+{q:23,domain:"Measurement",code:"ME2",text:"A rectangle is 8 cm long and 5 cm wide. What is its perimeter?",marks:1,answer:"26 cm",skill:"Calculate perimeter.",target:"Measure and calculate the perimeter of rectilinear figures."},
+{q:24,domain:"Measurement",code:"ME3",text:"A rectangle covers 6 rows of 4 equal squares. What is its area?",marks:1,answer:"24 square units",skill:"Area by counting squares.",target:"Find the area of rectilinear shapes by counting squares."},
+{q:25,domain:"Geometry",code:"G1",text:"An angle measures 120°. Is it acute, right, obtuse or reflex?",marks:1,answer:"Obtuse",skill:"Classify angles.",target:"Identify, compare and order acute and obtuse angles."},
+{q:26,domain:"Geometry",code:"G2",text:"How many lines of symmetry does a square have?",marks:1,answer:"4",skill:"Identify lines of symmetry.",target:"Identify lines of symmetry in two-dimensional shapes."},
+{q:27,domain:"Geometry",code:"G3",text:"Name the quadrilateral with exactly one pair of parallel sides.",marks:1,answer:"Trapezium",skill:"Classify quadrilaterals.",target:"Compare and classify geometric shapes using their properties."},
+{q:28,domain:"Position",code:"P1",text:"Point A is at (2,3). Move it 4 squares right. What are the new coordinates?",marks:1,answer:"(6,3)",skill:"Coordinates and translation.",target:"Describe positions and translations on a first-quadrant coordinate grid."},
+{q:29,domain:"Statistics",code:"S1",text:"A bar chart shows 12 pupils chose football, 8 chose swimming and 5 chose tennis. How many pupils were surveyed?",marks:1,answer:"25",skill:"Interpret chart data.",target:"Interpret and solve problems using information in charts and graphs."},
+{q:30,domain:"Statistics",code:"S2",text:"Temperatures were 12°C, 15°C, 13°C and 16°C. What is the difference between the highest and lowest temperatures?",marks:1,answer:"4°C",skill:"Difference from data.",target:"Solve comparison, sum and difference problems using data."}
+],
+5: [
+{q:1,domain:"Place Value",code:"PV1",text:"What is the value of 6 in 864,219?",marks:1,answer:"60,000",skill:"Place value to 1,000,000.",target:"Read, write and identify digit values in numbers to at least 1,000,000.",gateway:true},
+{q:2,domain:"Place Value",code:"PV2",text:"Order from smallest to largest: 405,090; 450,009; 405,900; 450,090.",marks:1,answer:"405,090; 405,900; 450,009; 450,090",skill:"Order large numbers.",target:"Order and compare numbers to at least 1,000,000.",gateway:true},
+{q:3,domain:"Place Value",code:"PV3",text:"Round 673,428 to the nearest 10,000.",marks:1,answer:"670,000",skill:"Round large numbers.",target:"Round numbers up to 1,000,000 to an appropriate power of 10."},
+{q:4,domain:"Place Value",code:"PV4",text:"The temperature is -3°C and rises by 7°C. What is the new temperature?",marks:1,answer:"4°C",skill:"Negative numbers in context.",target:"Interpret and calculate with negative numbers in context."},
+{q:5,domain:"Place Value",code:"PV5",text:"Write 2026 in Roman numerals.",marks:1,answer:"MMXXVI",skill:"Roman numerals to 1,000.",target:"Read Roman numerals to 1,000 and recognise years written in Roman numerals."},
+{q:6,domain:"Addition & Subtraction",code:"AS1",text:"Calculate 48,765 + 27,948.",marks:1,answer:"76,713",skill:"Formal addition with more than four digits.",target:"Add whole numbers with more than four digits using a formal method.",gateway:true},
+{q:7,domain:"Addition & Subtraction",code:"AS2",text:"Calculate 90,000 - 46,783.",marks:1,answer:"43,217",skill:"Formal subtraction with more than four digits.",target:"Subtract whole numbers with more than four digits using a formal method.",gateway:true},
+{q:8,domain:"Addition & Subtraction",code:"AS3",text:"Estimate 48,765 + 27,948 by rounding each number to the nearest 10,000.",marks:1,answer:"80,000",skill:"Estimation and checking.",target:"Use rounding to estimate and check answers."},
+{q:9,domain:"Addition & Subtraction",code:"AS4",text:"A school raised £18,675 in one term and £24,890 in the next. It spent £9,500. How much remained?",marks:1,answer:"£34,065",skill:"Multi-step problems.",target:"Solve multi-step addition and subtraction problems and choose appropriate operations."},
+{q:10,domain:"Multiplication & Division",code:"MD1",text:"List all factors of 36.",marks:1,answer:"1,2,3,4,6,9,12,18,36",skill:"Factors.",target:"Identify factors, factor pairs and common factors.",gateway:true},
+{q:11,domain:"Multiplication & Division",code:"MD2",text:"Is 37 prime? Give a reason.",marks:1,answer:"Yes; its only factors are 1 and 37.",skill:"Prime numbers.",target:"Recognise prime and composite numbers and identify primes up to 100."},
+{q:12,domain:"Multiplication & Division",code:"MD3",text:"Calculate 2,346 × 7.",marks:1,answer:"16,422",skill:"Formal multiplication by one digit.",target:"Multiply up to four-digit numbers by a one-digit number using a formal method.",gateway:true},
+{q:13,domain:"Multiplication & Division",code:"MD4",text:"Calculate 326 × 24.",marks:1,answer:"7,824",skill:"Formal multiplication by two digits.",target:"Multiply up to four-digit numbers by a two-digit number using a formal method.",gateway:true},
+{q:14,domain:"Multiplication & Division",code:"MD5",text:"Calculate 3,276 ÷ 6.",marks:1,answer:"546",skill:"Short division.",target:"Divide numbers up to four digits by a one-digit number using short division.",gateway:true},
+{q:15,domain:"Multiplication & Division",code:"MD6",text:"Calculate 48 × 25 mentally.",marks:1,answer:"1,200",skill:"Mental multiplication.",target:"Multiply and divide mentally using known facts and efficient strategies."},
+{q:16,domain:"Multiplication & Division",code:"MD7",text:"Calculate 4.73 × 100.",marks:1,answer:"473",skill:"Multiply decimals by powers of ten.",target:"Multiply and divide whole numbers and decimals by 10, 100 and 1,000."},
+{q:17,domain:"Multiplication & Division",code:"MD8",text:"What is 12 squared?",marks:1,answer:"144",skill:"Square numbers.",target:"Recognise and use square and cube numbers."},
+{q:18,domain:"Fractions/Decimals/%",code:"FDP1",text:"Which is greater: 3/4 or 5/8?",marks:1,answer:"3/4",skill:"Compare fractions.",target:"Compare and order fractions with related denominators.",gateway:true},
+{q:19,domain:"Fractions/Decimals/%",code:"FDP2",text:"Complete: 3/5 = __/20.",marks:1,answer:"12/20",skill:"Equivalent fractions.",target:"Identify and write equivalent fractions."},
+{q:20,domain:"Fractions/Decimals/%",code:"FDP3",text:"Convert 11/4 to a mixed number.",marks:1,answer:"2 3/4",skill:"Improper to mixed number.",target:"Convert between improper fractions and mixed numbers."},
+{q:21,domain:"Fractions/Decimals/%",code:"FDP4",text:"Calculate 2/3 + 1/6.",marks:1,answer:"5/6",skill:"Add fractions with related denominators.",target:"Add and subtract fractions with related denominators."},
+{q:22,domain:"Fractions/Decimals/%",code:"FDP5",text:"Calculate 3 × 2/5.",marks:1,answer:"6/5 or 1 1/5",skill:"Multiply fraction by whole number.",target:"Multiply proper fractions and mixed numbers by whole numbers."},
+{q:23,domain:"Fractions/Decimals/%",code:"FDP6",text:"Write 0.37 as a fraction out of 100.",marks:1,answer:"37/100",skill:"Decimal as fraction.",target:"Read and write decimal numbers as fractions."},
+{q:24,domain:"Fractions/Decimals/%",code:"FDP7",text:"What is the value of the 6 in 4.063?",marks:1,answer:"0.06 or six hundredths",skill:"Thousandths/decimal place value.",target:"Recognise thousandths and relate them to tenths, hundredths and decimals."},
+{q:25,domain:"Fractions/Decimals/%",code:"FDP8",text:"Round 8.46 to one decimal place.",marks:1,answer:"8.5",skill:"Round decimals.",target:"Round decimals with two decimal places."},
+{q:26,domain:"Fractions/Decimals/%",code:"FDP9",text:"Write 35% as a decimal.",marks:1,answer:"0.35",skill:"Percent-decimal equivalence.",target:"Relate percentages to fractions and decimals."},
+{q:27,domain:"Fractions/Decimals/%",code:"FDP10",text:"Find 25% of 80.",marks:1,answer:"20",skill:"Percentage of amount.",target:"Solve simple problems involving percentages."},
+{q:28,domain:"Measurement",code:"ME1",text:"Convert 2.5 km to metres.",marks:1,answer:"2,500 m",skill:"Metric conversion.",target:"Convert between metric units using place value."},
+{q:29,domain:"Measurement",code:"ME2",text:"A rectangle measures 12 cm by 7 cm. Find its area.",marks:1,answer:"84 cm²",skill:"Area of rectangle.",target:"Calculate and compare the area of rectangles."},
+{q:30,domain:"Measurement",code:"ME3",text:"A film starts at 18:45 and finishes at 20:20. How long is it?",marks:1,answer:"1 hour 35 minutes",skill:"Time intervals.",target:"Solve problems involving conversion and calculation of time."},
+{q:31,domain:"Geometry",code:"G1",text:"Measure or identify an angle of 135°. What type of angle is it?",marks:1,answer:"Obtuse",skill:"Angle classification.",target:"Estimate, compare and classify acute, obtuse and reflex angles."},
+{q:32,domain:"Geometry",code:"G2",text:"Angles on a straight line total __ degrees.",marks:1,answer:"180",skill:"Angle facts.",target:"Use angle facts on a straight line, at a point and in a full turn."},
+{q:33,domain:"Geometry",code:"G3",text:"A regular polygon has 5 equal sides. Name it.",marks:1,answer:"Regular pentagon",skill:"Regular polygons.",target:"Distinguish regular and irregular polygons using properties."},
+{q:34,domain:"Statistics",code:"S1",text:"A line graph shows a plant was 12 cm on Monday and 21 cm on Friday. How much did it grow?",marks:1,answer:"9 cm",skill:"Interpret line graphs.",target:"Solve comparison, sum and difference problems using line graphs."},
+{q:35,domain:"Statistics",code:"S2",text:"A train timetable shows departure 09:38 and arrival 10:17. What is the journey time?",marks:1,answer:"39 minutes",skill:"Interpret timetables.",target:"Read and interpret information in tables and timetables."}
+],
+6: [
+{q:1,domain:"Place Value",code:"PV1",text:"What is the value of 8 in 8,304,517?",marks:1,answer:"8,000,000",skill:"Place value to 10,000,000.",target:"Read, write and determine digit values in numbers up to 10,000,000.",gateway:true},
+{q:2,domain:"Place Value",code:"PV2",text:"Order from greatest to smallest: 6,005,020; 6,050,002; 6,500,020; 6,005,200.",marks:1,answer:"6,500,020; 6,050,002; 6,005,200; 6,005,020",skill:"Compare large numbers.",target:"Order and compare numbers up to 10,000,000.",gateway:true},
+{q:3,domain:"Place Value",code:"PV3",text:"Round 4,768,241 to the nearest 100,000.",marks:1,answer:"4,800,000",skill:"Round large numbers.",target:"Round whole numbers to a required degree of accuracy."},
+{q:4,domain:"Place Value",code:"PV4",text:"The temperature rises from -7°C to 5°C. By how many degrees does it rise?",marks:1,answer:"12°C",skill:"Intervals across zero.",target:"Use negative numbers in context and calculate intervals across zero."},
+{q:5,domain:"Four Operations",code:"OPS1",text:"Calculate 4,286 × 37.",marks:1,answer:"158,582",skill:"Long multiplication.",target:"Multiply multi-digit numbers by two-digit numbers using long multiplication.",gateway:true},
+{q:6,domain:"Four Operations",code:"OPS2",text:"Calculate 5,184 ÷ 24.",marks:1,answer:"216",skill:"Division by two-digit number.",target:"Divide up to four-digit numbers by two-digit numbers using an appropriate formal method.",gateway:true},
+{q:7,domain:"Four Operations",code:"OPS3",text:"A coach carries 52 people. How many coaches are needed for 367 people?",marks:1,answer:"8 coaches",skill:"Interpret division remainder in context.",target:"Interpret remainders appropriately in real-life division problems."},
+{q:8,domain:"Four Operations",code:"OPS4",text:"Calculate mentally: 3,600 ÷ 18.",marks:1,answer:"200",skill:"Mental calculation.",target:"Perform efficient mental calculations using known facts."},
+{q:9,domain:"Four Operations",code:"OPS5",text:"Find the highest common factor of 18 and 30.",marks:1,answer:"6",skill:"Common factors.",target:"Identify common factors and common multiples."},
+{q:10,domain:"Four Operations",code:"OPS6",text:"Calculate 8 + 4 × 6.",marks:1,answer:"32",skill:"Order of operations.",target:"Use the correct order of operations.",gateway:true},
+{q:11,domain:"Four Operations",code:"OPS7",text:"A shop has 48 boxes with 36 pencils in each. It sells 975 pencils. How many pencils remain?",marks:1,answer:"753",skill:"Multi-step four-operation problem.",target:"Solve multi-step problems and choose appropriate operations."},
+{q:12,domain:"Four Operations",code:"OPS8",text:"Estimate 398 × 61 by rounding to convenient numbers.",marks:1,answer:"About 24,000 (400×60)",skill:"Estimation.",target:"Use estimation to check calculations and judge reasonableness."},
+{q:13,domain:"Fractions/Decimals/%",code:"FDP1",text:"Simplify 18/24.",marks:1,answer:"3/4",skill:"Simplify fractions.",target:"Simplify fractions using common factors.",gateway:true},
+{q:14,domain:"Fractions/Decimals/%",code:"FDP2",text:"Order from smallest to largest: 2/3, 3/4, 5/6.",marks:1,answer:"2/3, 3/4, 5/6",skill:"Compare fractions.",target:"Compare and order fractions, including fractions greater than one where relevant."},
+{q:15,domain:"Fractions/Decimals/%",code:"FDP3",text:"Calculate 3/4 + 2/3.",marks:1,answer:"17/12 or 1 5/12",skill:"Add different denominators.",target:"Add and subtract fractions with different denominators.",gateway:true},
+{q:16,domain:"Fractions/Decimals/%",code:"FDP4",text:"Calculate 2/3 × 3/5.",marks:1,answer:"2/5",skill:"Multiply proper fractions.",target:"Multiply pairs of proper fractions and simplify."},
+{q:17,domain:"Fractions/Decimals/%",code:"FDP5",text:"Calculate 3/4 ÷ 2.",marks:1,answer:"3/8",skill:"Divide fraction by whole number.",target:"Divide proper fractions by whole numbers."},
+{q:18,domain:"Fractions/Decimals/%",code:"FDP6",text:"Write 3/8 as a decimal.",marks:1,answer:"0.375",skill:"Fraction-decimal equivalence.",target:"Use division to calculate decimal equivalents of fractions."},
+{q:19,domain:"Fractions/Decimals/%",code:"FDP7",text:"What is the value of the 7 in 5.274?",marks:1,answer:"0.07 or seven hundredths",skill:"Decimal place value.",target:"Identify the value of each digit in numbers to three decimal places."},
+{q:20,domain:"Fractions/Decimals/%",code:"FDP8",text:"Calculate 4.806 × 100.",marks:1,answer:"480.6",skill:"Multiply decimals by powers of ten.",target:"Multiply and divide numbers by 10, 100 and 1,000 including decimals."},
+{q:21,domain:"Fractions/Decimals/%",code:"FDP9",text:"Calculate 3.25 × 8.",marks:1,answer:"26",skill:"Decimal multiplication.",target:"Multiply one-digit numbers with up to two decimal places by whole numbers."},
+{q:22,domain:"Fractions/Decimals/%",code:"FDP10",text:"Write 0.625 as a fraction in simplest form.",marks:1,answer:"5/8",skill:"Decimal-fraction equivalence.",target:"Recall and use equivalences between common fractions, decimals and percentages."},
+{q:23,domain:"Fractions/Decimals/%",code:"FDP11",text:"Find 15% of 240.",marks:1,answer:"36",skill:"Percentage of amount.",target:"Solve problems involving percentages of amounts."},
+{q:24,domain:"Ratio & Proportion",code:"RP1",text:"Red and blue beads are in the ratio 3:5. There are 24 red beads. How many blue beads are there?",marks:1,answer:"40",skill:"Scale ratio.",target:"Solve ratio problems involving relative sizes and multiplicative relationships.",gateway:true},
+{q:25,domain:"Ratio & Proportion",code:"RP2",text:"A recipe for 4 people uses 300 g flour. How much flour is needed for 10 people?",marks:1,answer:"750 g",skill:"Scaling.",target:"Use multiplication and division to solve scaling problems."},
+{q:26,domain:"Ratio & Proportion",code:"RP3",text:"A map scale is 1 cm : 5 km. Two towns are 7 cm apart. What is the real distance?",marks:1,answer:"35 km",skill:"Scale factor.",target:"Solve problems involving similar shapes and scale factors."},
+{q:27,domain:"Algebra",code:"ALG1",text:"If n = 7, calculate 4n + 3.",marks:1,answer:"31",skill:"Substitution/simple formula.",target:"Use simple formulae and substitute known values.",gateway:true},
+{q:28,domain:"Algebra",code:"ALG2",text:"Continue the sequence 5, 9, 13, 17, __, __ and state the rule.",marks:1,answer:"21, 25; add 4",skill:"Linear sequences.",target:"Generate and describe linear number sequences."},
+{q:29,domain:"Algebra",code:"ALG3",text:"Solve: x + 18 = 45.",marks:1,answer:"27",skill:"Missing number algebra.",target:"Express and solve missing-number problems algebraically."},
+{q:30,domain:"Algebra",code:"ALG4",text:"Find one pair of whole numbers that satisfies a + b = 12 and a > b.",marks:1,answer:"Any valid pair e.g. 7 and 5",skill:"Two unknowns.",target:"Find pairs of numbers satisfying an equation with two unknowns."},
+{q:31,domain:"Measurement",code:"ME1",text:"Convert 3.75 kg to grams.",marks:1,answer:"3,750 g",skill:"Metric conversion with decimals.",target:"Convert between standard units using decimal notation."},
+{q:32,domain:"Measurement",code:"ME2",text:"Convert 5 miles to approximately how many kilometres, using 5 miles ≈ 8 km.",marks:1,answer:"8 km",skill:"Miles-kilometres.",target:"Use approximate equivalence between miles and kilometres."},
+{q:33,domain:"Measurement",code:"ME3",text:"Find the area of a triangle with base 10 cm and height 6 cm.",marks:1,answer:"30 cm²",skill:"Area of triangle.",target:"Calculate the area of triangles using an appropriate formula.",gateway:true},
+{q:34,domain:"Measurement",code:"ME4",text:"A cuboid measures 5 cm × 4 cm × 3 cm. Find its volume.",marks:1,answer:"60 cm³",skill:"Volume of cuboid.",target:"Calculate and compare volume of cubes and cuboids."},
+{q:35,domain:"Geometry",code:"G1",text:"Two angles in a triangle are 45° and 65°. Find the third angle.",marks:1,answer:"70°",skill:"Unknown angles.",target:"Use angle facts to find missing angles.",gateway:true},
+{q:36,domain:"Geometry",code:"G2",text:"The diameter of a circle is 14 cm. What is its radius?",marks:1,answer:"7 cm",skill:"Circle vocabulary.",target:"Know and use radius, diameter and circumference relationships."},
+{q:37,domain:"Geometry",code:"G3",text:"A point is at (-3, 4). Reflect it in the y-axis. What are the new coordinates?",marks:1,answer:"(3,4)",skill:"Coordinates/reflection.",target:"Describe positions, translations and reflections in all four quadrants."},
+{q:38,domain:"Geometry",code:"G4",text:"What is the sum of angles around a point?",marks:1,answer:"360°",skill:"Angle facts.",target:"Use angle facts at a point and on a straight line."},
+{q:39,domain:"Statistics",code:"S1",text:"A pie chart shows 1/4 of 120 pupils chose chess. How many pupils chose chess?",marks:1,answer:"30",skill:"Interpret pie charts.",target:"Interpret and solve problems using pie charts."},
+{q:40,domain:"Statistics",code:"S2",text:"Find the mean of 8, 10, 12, 14 and 16.",marks:1,answer:"12",skill:"Mean average.",target:"Calculate and interpret the mean as an average."}
+]
+};
+
+/* ---------------- READING BANKS ---------------- */
+const READING = {
+4:{
+ passages:[
+  {title:"Fiction: The Light in the Greenhouse", text:`Mina had promised herself she would not look out of the window again. The rain had been drumming on the roof for hours, and every time lightning flashed, the garden appeared for a second like a silver photograph. She pulled her blanket higher and tried to concentrate on her book.
+
+Then she saw it: a small, steady light glowing inside Grandad's old greenhouse. Mina sat upright. Nobody had used the greenhouse since spring. Its glass panes were dusty, the door stuck in damp weather, and Grandad was away visiting Auntie Salma.
+
+Mina slipped on her slippers and crept downstairs. At the back door she hesitated. The rain had softened, but the wind still shook the trees. She took the torch from the kitchen drawer and stepped outside.
+
+As she crossed the lawn, the light in the greenhouse moved. Mina stopped. Her stomach tightened. For one moment she wanted to run back inside, but then she heard a faint scratching sound.
+
+She pushed the greenhouse door. It opened with a squeal. On the floor, beside a fallen plant pot, was a tiny hedgehog tangled in a string of battery-powered garden lights. One bulb rested on its back like a miniature lantern.
+
+Mina laughed with relief. She gently freed the hedgehog, carried it beneath the dry bench and left a shallow dish of water nearby. On the way back to the house, the garden no longer seemed mysterious. It simply looked wet.`},
+  {title:"Non-fiction: Why Bees Matter", text:`Bees are small insects, but they perform an enormous job. As bees travel from flower to flower collecting nectar and pollen, grains of pollen stick to their bodies. When the bees visit another flower, some of this pollen is transferred. This process, called pollination, helps many plants produce fruits and seeds.
+
+Not every plant depends on bees, but many crops benefit from their work. Apples, strawberries, beans and many other foods are helped by insect pollinators. Wild plants also rely on pollination, and those plants provide food and shelter for other animals.
+
+Bees need suitable places to feed and nest. Gardens can help by including a variety of flowering plants that bloom at different times of year. This gives bees a more reliable source of food. Leaving a small patch of grass or soil undisturbed can also provide nesting places for some species.
+
+People sometimes think all bees live in large hives and make honey. In fact, many bee species are solitary. A solitary bee does not live in a colony with thousands of workers. Instead, a female usually creates and supplies her own nest.
+
+Protecting bees is therefore not only about honey. It is about supporting the plants, habitats and food chains that depend on successful pollination.`}
+ ],
+ items:[
+{q:1,skill:"Vocabulary",text:'In the fiction text, what does "hesitated" suggest Mina did before opening the back door?',marks:1,answer:"She paused / was unsure before acting.",target:"Use context to understand vocabulary."},
+{q:2,skill:"Retrieval",text:"Give one reason Mina thought the greenhouse was unusual that night.",marks:1,answer:"It had not been used since spring / Grandad was away / it was normally empty.",target:"Retrieve explicit information."},
+{q:3,skill:"Inference",text:"How can you tell Mina was frightened as she crossed the lawn? Give one piece of evidence.",marks:2,answer:"Her stomach tightened / she wanted to run back / she stopped when the light moved.",target:"Make an inference and support it with evidence."},
+{q:4,skill:"Prediction",text:"Before Mina opens the greenhouse, what might a reader predict is inside? Explain using the text.",marks:2,answer:"Any plausible prediction supported by mysterious light/scratching/unused greenhouse.",target:"Predict using stated and implied details."},
+{q:5,skill:"Summary",text:"What is the main event of the fiction text?",marks:1,answer:"Mina investigates a mysterious greenhouse light and discovers/rescues a hedgehog.",target:"Summarise the main idea or event."},
+{q:6,skill:"Language",text:'Why does the writer compare the garden to "a silver photograph"?',marks:2,answer:"To show lightning briefly freezes/illuminates the garden in pale light.",target:"Explain how language creates an image/effect."},
+{q:7,skill:"Retrieval",text:"According to the non-fiction text, what is pollination?",marks:1,answer:"Transfer of pollen from one flower to another, helping plants produce fruits/seeds.",target:"Retrieve and record information from non-fiction."},
+{q:8,skill:"Vocabulary",text:'What does "reliable" mean in "a more reliable source of food"?',marks:1,answer:"Dependable / available consistently.",target:"Use context to determine vocabulary meaning."},
+{q:9,skill:"Retrieval",text:"Name two foods mentioned that benefit from insect pollinators.",marks:2,answer:"Any two: apples, strawberries, beans.",target:"Retrieve explicit information."},
+{q:10,skill:"Inference",text:"Why is it useful for a garden to have flowers that bloom at different times of year?",marks:2,answer:"So bees can find food over a longer period / through different seasons.",target:"Infer a reason from information in the text."},
+{q:11,skill:"Comparison",text:"Give one difference between a solitary bee and a bee living in a large hive.",marks:2,answer:"Solitary bee lives/nests alone; hive bee lives in colony with many workers.",target:"Compare information within a text."},
+{q:12,skill:"Summary",text:"In one sentence, explain why protecting bees matters.",marks:2,answer:"Because pollination supports crops, wild plants, habitats and food chains.",target:"Summarise key information concisely."}
+ ]},
+5:{
+ passages:[
+  {title:"Fiction: The Last Train Home", text:`By the time the debate competition ended, the station clock showed 8:42 p.m. Sami stared at the departures board. The 8:45 train had been delayed, which was good news, but the word DELAYED kept flashing without a new time beside it.
+
+His teacher, Mr Ellis, was speaking to the station attendant. Sami sat on his suitcase and watched commuters hurry past. Usually he liked stations: the announcements, the bright signs and the feeling that every platform led somewhere different. Tonight, however, the huge building felt strangely empty.
+
+"Signal problem," Mr Ellis said when he returned. "They expect twenty minutes."
+
+Sami nodded, trying not to look worried. His phone battery was on three per cent and his mother had already messaged twice. He typed, Still waiting. All fine, then switched the phone off to save power.
+
+Ten minutes later, an elderly man nearby dropped a folder. Papers scattered across the floor like startled birds. Sami jumped up and helped collect them. One sheet showed a hand-drawn map covered in tiny notes.
+
+"Thank you," the man said. "Job interview tomorrow. I have been planning the route all week."
+
+Sami smiled. "Good luck."
+
+When the platform number finally appeared, everyone moved at once. Sami almost ran with the crowd, but then he noticed the elderly man turning in circles, checking the map and the signs. Sami slowed down.
+
+"Platform six," he called. "This way."
+
+They reached the train just before the doors closed. As Sami sat down, his phone still safely switched off in his pocket, the station no longer felt quite so empty.`},
+  {title:"Non-fiction: How Cities Reduce Heat", text:`Cities are often warmer than nearby rural areas. Roads, pavements and buildings absorb energy from the sun during the day and release heat slowly afterwards. This effect can make hot weather especially uncomfortable in densely built neighbourhoods.
+
+One way cities can reduce heat is by increasing shade. Trees are particularly useful because their leaves block sunlight and release water vapour through a process called transpiration. Parks and planted streets can therefore cool the air as well as provide shade.
+
+Another approach is to change the surfaces used on roofs and roads. Dark materials absorb more solar energy, while lighter or specially designed "cool" surfaces reflect a greater proportion of sunlight. Some buildings also use green roofs, where plants grow on a layer above the roof surface.
+
+Water can play a role too. Fountains and shallow water features may cool nearby spaces as water evaporates, although they must be designed carefully in places where water is scarce.
+
+No single method solves the problem everywhere. A city with little rainfall may choose different solutions from a city with a wet climate. Effective planning therefore depends on local conditions, available resources and the needs of residents.`}
+ ],
+ items:[
+{q:1,skill:"Vocabulary",text:'What does "commuters" mean in the fiction text?',marks:1,answer:"People travelling regularly, usually to/from work.",target:"Use context and word knowledge to understand vocabulary."},
+{q:2,skill:"Inference",text:'Why does the station feel "strangely empty" to Sami even though commuters are present?',marks:2,answer:"He feels anxious/alone because of delay, late hour, low phone battery, uncertainty.",target:"Draw supported inferences about feelings and atmosphere."},
+{q:3,skill:"Retrieval",text:"What two things make Sami concerned about contacting his mother?",marks:2,answer:"Phone battery is at 3%; she has already messaged twice / delay uncertain.",target:"Retrieve relevant details."},
+{q:4,skill:"Language",text:'What effect is created by "Papers scattered across the floor like startled birds"?',marks:2,answer:"Shows sudden, quick, chaotic movement; vivid image.",target:"Explain impact of figurative language."},
+{q:5,skill:"Inference",text:"What does Sami's decision to slow down near the end show about his character?",marks:2,answer:"He is considerate/helpful; prioritises helping the man despite being in a hurry.",target:"Infer character traits and justify with evidence."},
+{q:6,skill:"Summary",text:"Summarise the change in Sami's feelings from the beginning to the end.",marks:2,answer:"From worried/isolated to reassured/connected after helping another person.",target:"Summarise change across a text."},
+{q:7,skill:"Retrieval",text:"Why are cities often warmer than nearby rural areas?",marks:1,answer:"Built surfaces absorb solar energy and release heat slowly.",target:"Retrieve key information."},
+{q:8,skill:"Vocabulary",text:'What does "proportion" mean in the sentence about cool surfaces?',marks:1,answer:"A part/share/amount of the sunlight.",target:"Determine meaning in context."},
+{q:9,skill:"Explanation",text:"Give two ways trees can reduce heat.",marks:2,answer:"Provide shade; release water vapour through transpiration.",target:"Explain information from non-fiction."},
+{q:10,skill:"Fact/Opinion",text:'Is "Trees are particularly useful" presented as fact, opinion, or a claim supported by evidence? Explain.',marks:2,answer:"A claim supported by reasons/evidence: shade and transpiration.",target:"Distinguish statements and evaluate support."},
+{q:11,skill:"Inference",text:"Why might a dry city avoid relying heavily on fountains?",marks:1,answer:"Water is scarce / fountains use water.",target:"Infer from stated information."},
+{q:12,skill:"Summary",text:"What is the main message of the final paragraph?",marks:2,answer:"Cities need different heat-reduction strategies based on local conditions/resources/residents.",target:"Summarise main ideas from several paragraphs."}
+ ]},
+6:{
+ passages:[
+  {title:"Fiction: The Decision at Red Cliff", text:`Leena reached the viewing platform before the rest of the group and gripped the cold metal rail. Far below, waves struck the red cliffs in bursts of white foam. The ranger had warned them that the coastal path beyond the platform was closed after the storm, but from here Leena could see the old lighthouse only a short distance away.
+
+"We could be there in ten minutes," Tariq said behind her.
+
+Leena did not answer immediately. The competition task was simple: photograph three historic landmarks before noon. The lighthouse was their final one, and the winning team would receive funding for a class environmental project. They had already spent weeks planning what they would do with the money.
+
+Tariq pointed towards a narrow gap beside the barrier. "The path looks fine."
+
+It did, mostly. A few stones had fallen across it, and the ground was dark with rain, but the lighthouse seemed almost close enough to touch. Leena imagined returning to school with the winning photographs. She also remembered the ranger's words: The cliff edge is unstable. Do not cross the barrier.
+
+Behind them, the others arrived, talking excitedly. "What are we waiting for?" someone asked.
+
+Leena looked again at the lighthouse. Then she took out her camera, turned away from the closed path and photographed the warning sign instead.
+
+Tariq frowned. "That won't count."
+
+"No," Leena said, "but it might make a better project."
+
+By lunchtime they had lost the competition. Two weeks later, however, the class presented a proposal about coastal safety, erosion and responsible tourism. The local council invited them to share it at a community meeting. Leena kept the photograph of the warning sign on the first slide.`},
+  {title:"Non-fiction: Should School Streets Be Car-Free?", text:`At the beginning and end of the school day, roads near schools can become crowded with cars. Some towns have introduced "school streets": temporary restrictions that prevent most motor vehicles from entering selected roads during arrival and collection times.
+
+Supporters argue that school streets can make walking and cycling safer. Fewer moving vehicles may reduce the risk of collisions, while less idling can improve air quality close to school gates. Quieter streets may also encourage families who live nearby to walk rather than drive.
+
+However, restrictions can create difficulties. Some parents travel long distances or must continue directly to work. Residents may need access to their homes, and traffic that cannot use one road may move to neighbouring streets instead. For this reason, many schemes include exemptions for residents, emergency vehicles and people with particular mobility needs.
+
+The effectiveness of a school street depends on its design. A restriction that simply moves congestion around the corner may solve one problem but create another. Councils may therefore collect traffic data, survey residents and trial a scheme before making it permanent.
+
+The debate is not simply about whether cars are "good" or "bad". It is about balancing safety, health, accessibility and practical travel needs. A successful scheme is likely to require evidence, consultation and adjustment rather than a single rule applied in exactly the same way everywhere.`}
+ ],
+ items:[
+{q:1,skill:"Vocabulary",text:'What does "unstable" mean in the ranger\'s warning about the cliff edge?',marks:1,answer:"Not secure/safe; likely to move or collapse.",target:"Infer vocabulary meaning from context."},
+{q:2,skill:"Inference",text:"Why is Leena tempted to cross the barrier? Give two reasons.",marks:2,answer:"Lighthouse is close; final landmark; wants to win funding; group pressure.",target:"Draw and justify inferences using precise evidence."},
+{q:3,skill:"Language",text:'How does "almost close enough to touch" affect the reader\'s understanding of Leena\'s temptation?',marks:2,answer:"Emphasises how near/attainable the lighthouse seems, increasing temptation.",target:"Explain how language contributes to meaning/effect."},
+{q:4,skill:"Inference",text:"Why does Leena photograph the warning sign?",marks:2,answer:"She decides safety matters and sees the warning/issue as inspiration for a better project.",target:"Infer motives from actions and context."},
+{q:5,skill:"Structure",text:'Why does the writer include the paragraph beginning "By lunchtime they had lost the competition"?',marks:2,answer:"Creates contrast/twist: short-term loss leads to more meaningful later outcome.",target:"Explain how structure contributes to meaning."},
+{q:6,skill:"Summary",text:"State the main message of the fiction text in one sentence.",marks:2,answer:"Doing the responsible thing can matter more than winning and can lead to worthwhile outcomes.",target:"Summarise theme/main idea."},
+{q:7,skill:"Retrieval",text:"Give two benefits supporters claim school streets can provide.",marks:2,answer:"Safer walking/cycling; lower collision risk; improved air quality; quieter streets; encourage walking.",target:"Retrieve information accurately."},
+{q:8,skill:"Vocabulary",text:'What does "exemptions" mean in paragraph 3?',marks:1,answer:"Exceptions allowing certain people/vehicles not to follow the restriction.",target:"Explain vocabulary in context."},
+{q:9,skill:"Fact/Opinion",text:'Which statement is more clearly factual: "roads near schools can become crowded" or "school streets are the best solution"? Explain.',marks:2,answer:"First is factual/observable; second would be opinion/claim.",target:"Distinguish fact from opinion."},
+{q:10,skill:"Inference",text:"Why might councils trial a scheme before making it permanent?",marks:2,answer:"To gather evidence, see effects, identify displaced traffic/problems, adjust design.",target:"Infer reasons from multiple parts of text."},
+{q:11,skill:"Analysis",text:'Why does the writer place quotation marks around "good" and "bad" in the final paragraph?',marks:2,answer:"To show oversimplified labels / distance the writer from a simplistic judgement.",target:"Explain authorial language choices."},
+{q:12,skill:"Summary",text:"Summarise the writer's overall viewpoint in no more than two sentences.",marks:2,answer:"School streets may offer benefits but need evidence, consultation, exemptions and local adaptation.",target:"Summarise and synthesise an argument."}
+ ]}
+};
+
+/* ---------------- GRAMMAR & SPELLING BANKS ---------------- */
+const GRAMMAR = {
+4:[
+{q:1,area:"Grammar",text:"Choose the expanded noun phrase: A) the dog B) the enormous black dog C) barked loudly",marks:1,answer:"B",skill:"Use expanded noun phrases.",target:"Use expanded noun phrases to add precise detail."},
+{q:2,area:"Grammar",text:'Underline the fronted adverbial: "Before sunrise, the fishermen prepared their boats."',marks:1,answer:"Before sunrise",skill:"Identify/use fronted adverbials.",target:"Use fronted adverbials appropriately."},
+{q:3,area:"Punctuation",text:"Add the missing punctuation: After lunch we walked to the museum.",marks:1,answer:"After lunch, we walked to the museum.",skill:"Comma after fronted adverbial.",target:"Use a comma after a fronted adverbial."},
+{q:4,area:"Grammar",text:'Replace the repeated noun with a suitable pronoun: "Aisha picked up Aisha\'s bag."',marks:1,answer:"her",skill:"Use nouns/pronouns for clarity.",target:"Choose nouns and pronouns appropriately to avoid repetition."},
+{q:5,area:"Punctuation",text:"Rewrite with correct direct-speech punctuation: ali said i am ready",marks:2,answer:'Ali said, "I am ready."',skill:"Direct speech punctuation.",target:"Use inverted commas and related punctuation accurately for direct speech."},
+{q:6,area:"Grammar",text:"Which sentence is organised most clearly into paragraphs? (Teacher marks based on a short two-paragraph example given verbally.)",marks:1,answer:"Paragraph break when topic/time/place changes",skill:"Paragraph organisation.",target:"Organise related ideas into paragraphs."},
+{q:7,area:"Word Class",text:'Identify the adjective in: "The narrow path disappeared."',marks:1,answer:"narrow",skill:"Identify adjective.",target:"Recognise and use adjectives accurately."},
+{q:8,area:"Word Class",text:'Identify the adverb in: "The cyclist moved carefully."',marks:1,answer:"carefully",skill:"Identify adverb.",target:"Recognise and use adverbs accurately."},
+{q:9,area:"Spelling",text:'Spell the word meaning "not possible": im____.',marks:1,answer:"impossible",skill:"Prefix im-.",target:"Use prefixes accurately when spelling."},
+{q:10,area:"Spelling",text:'Add the correct suffix to "hope" to make an adjective.',marks:1,answer:"hopeful",skill:"Suffix -ful.",target:"Use common suffixes accurately."},
+{q:11,area:"Spelling",text:"Choose the correct word: Their / There / They're going to the library.",marks:1,answer:"They're",skill:"Homophones.",target:"Use commonly confused words accurately."},
+{q:12,area:"Spelling",text:"Correct the spelling: seperate",marks:1,answer:"separate",skill:"Common exception/statutory spelling.",target:"Spell common statutory words accurately."},
+{q:13,area:"Punctuation",text:"Add an apostrophe: the girls coat",marks:1,answer:"the girl's coat",skill:"Possessive apostrophe singular.",target:"Use possessive apostrophes accurately."},
+{q:14,area:"Punctuation",text:"Add an apostrophe for plural possession: the teachers room",marks:1,answer:"the teachers' room",skill:"Possessive apostrophe plural.",target:"Use apostrophes accurately for plural possession."},
+{q:15,area:"Grammar",text:"Choose the sentence in the present perfect: A) I finish B) I finished C) I have finished",marks:1,answer:"C",skill:"Present perfect.",target:"Use present perfect forms where appropriate."},
+{q:16,area:"Grammar",text:'Join using an appropriate conjunction: "It was raining. We continued playing."',marks:1,answer:"Although it was raining, we continued playing.",skill:"Conjunctions.",target:"Use conjunctions to express relationships between ideas."},
+{q:17,area:"Spelling",text:'Spell the plural of "library".',marks:1,answer:"libraries",skill:"Plural spelling.",target:"Apply spelling rules when changing word forms."},
+{q:18,area:"Punctuation",text:"Which sentence uses commas correctly in a list? A) We bought apples oranges, pears and grapes. B) We bought apples, oranges, pears and grapes.",marks:1,answer:"B",skill:"Commas in lists.",target:"Use commas accurately in lists."},
+{q:19,area:"Editing",text:'Correct two errors: "my brother dont like carrots."',marks:2,answer:"My brother doesn't like carrots.",skill:"Proofreading.",target:"Proofread and correct spelling, capital-letter and punctuation errors."},
+{q:20,area:"Grammar",text:'Rewrite with a more precise noun phrase: "I saw a bird."',marks:1,answer:"Any appropriate expanded noun phrase, e.g. I saw a small blue bird.",skill:"Expanded noun phrase application.",target:"Use precise expanded noun phrases in writing."}
+],
+5:[
+{q:1,area:"Grammar",text:'Identify the relative clause: "The bicycle, which was brand new, stood outside."',marks:1,answer:"which was brand new",skill:"Relative clauses.",target:"Use relative clauses accurately."},
+{q:2,area:"Grammar",text:'Add a suitable modal verb: "You ___ wear a helmet when cycling."',marks:1,answer:"should/must/could depending on intended meaning",skill:"Modal verbs.",target:"Use modal verbs to indicate degrees of possibility or obligation."},
+{q:3,area:"Punctuation",text:'Add punctuation for parenthesis: "Mr Khan our science teacher opened the lab."',marks:2,answer:"Mr Khan, our science teacher, opened the lab.",skill:"Parenthesis.",target:"Use commas, brackets or dashes to mark parenthesis."},
+{q:4,area:"Punctuation",text:'Add a comma to remove ambiguity: "After eating the children went outside."',marks:1,answer:"After eating, the children went outside.",skill:"Commas for clarity.",target:"Use commas to clarify meaning and avoid ambiguity."},
+{q:5,area:"Cohesion",text:'Choose the best linking word: "The path was steep. ___, we reached the top." A) However B) Because C) Unless',marks:1,answer:"A",skill:"Cohesive devices.",target:"Use linking words and adverbials to support cohesion."},
+{q:6,area:"Tense",text:'Correct the tense inconsistency: "She opened the door and walks inside."',marks:1,answer:"She opened the door and walked inside.",skill:"Tense consistency.",target:"Maintain consistent tense choices."},
+{q:7,area:"Grammar",text:"Which word is an adverb of possibility? A) perhaps B) wooden C) quickly",marks:1,answer:"A",skill:"Adverbs of possibility.",target:"Use adverbs to indicate degrees of possibility."},
+{q:8,area:"Grammar",text:'Rewrite using a relative clause: "The boy won the race. He trains every morning."',marks:2,answer:"The boy, who trains every morning, won the race.",skill:"Relative clause application.",target:"Use relative clauses to add relevant information."},
+{q:9,area:"Spelling",text:'Add the suffix to make a noun: "communicate" → ______',marks:1,answer:"communication",skill:"Suffix -ation.",target:"Use upper-KS2 suffix patterns accurately."},
+{q:10,area:"Spelling",text:"Choose correct spelling: accomodate / accommodate",marks:1,answer:"accommodate",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:11,area:"Spelling",text:"Choose correct spelling: definately / definitely",marks:1,answer:"definitely",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:12,area:"Spelling",text:'Write the noun formed from "refer".',marks:1,answer:"reference",skill:"Morphology.",target:"Use morphology and word families to support spelling."},
+{q:13,area:"Punctuation",text:'Rewrite using brackets for parenthesis: "The museum opened in 1895 is free today."',marks:2,answer:"The museum (opened in 1895) is free today.",skill:"Brackets for parenthesis.",target:"Use brackets accurately to mark parenthesis."},
+{q:14,area:"Cohesion",text:'Replace the repeated noun to improve cohesion: "The storm grew stronger. The storm damaged several trees."',marks:1,answer:"The storm grew stronger. It damaged several trees.",skill:"Pronoun cohesion.",target:"Use pronouns and other cohesive devices to avoid repetition."},
+{q:15,area:"Grammar",text:'Identify the relative pronoun: "The book that I borrowed was fascinating."',marks:1,answer:"that",skill:"Relative pronouns.",target:"Recognise and use relative pronouns."},
+{q:16,area:"Punctuation",text:'Add commas where needed: "If you finish early please check your answers."',marks:1,answer:"If you finish early, please check your answers.",skill:"Comma after subordinate clause.",target:"Use commas to clarify sentence structure."},
+{q:17,area:"Spelling",text:"Correct: embarass",marks:1,answer:"embarrass",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:18,area:"Editing",text:'Correct three errors: "The childrens coats was soaking wet."',marks:3,answer:"The children's coats were soaking wet.",skill:"Editing.",target:"Proofread and edit grammar, agreement, apostrophes and spelling."},
+{q:19,area:"Grammar",text:"Choose the most formal option: A) kids B) children C) little ones",marks:1,answer:"B",skill:"Register.",target:"Select vocabulary appropriate to audience and purpose."},
+{q:20,area:"Composition",text:'Join these ideas cohesively: "The experiment failed. We checked the equipment. We tried again."',marks:2,answer:"Any coherent response using links, e.g. After the experiment failed, we checked the equipment before trying again.",skill:"Cohesion across sentences.",target:"Use cohesive devices to link ideas within and across sentences."}
+],
+6:[
+{q:1,area:"Grammar",text:'Change to passive voice: "The chef prepared the meal."',marks:2,answer:"The meal was prepared by the chef.",skill:"Passive voice.",target:"Use passive constructions appropriately."},
+{q:2,area:"Grammar",text:'Change to active voice: "The trophy was lifted by the captain."',marks:1,answer:"The captain lifted the trophy.",skill:"Active/passive control.",target:"Choose active or passive constructions for purpose and effect."},
+{q:3,area:"Punctuation",text:'Join with a semicolon: "The sun had set. The air was still warm."',marks:1,answer:"The sun had set; the air was still warm.",skill:"Semicolon between independent clauses.",target:"Use semicolons to mark boundaries between independent clauses."},
+{q:4,area:"Punctuation",text:'Use a colon to introduce the list: "Bring three things a hat water and sunscreen."',marks:2,answer:"Bring three things: a hat, water and sunscreen.",skill:"Colon before list.",target:"Use colons to introduce lists accurately."},
+{q:5,area:"Punctuation",text:'Add hyphens to remove ambiguity: "a man eating shark"',marks:1,answer:"a man-eating shark",skill:"Hyphen for ambiguity.",target:"Use hyphens to avoid ambiguity."},
+{q:6,area:"Punctuation",text:'Punctuate this bullet-list introduction correctly: "You will need the following"',marks:1,answer:"You will need the following:",skill:"Colon/list punctuation.",target:"Use colons and bullet-point punctuation consistently."},
+{q:7,area:"Grammar",text:'Identify the subjunctive form in: "If I were you, I would apologise."',marks:1,answer:"were",skill:"Formal/subjunctive forms.",target:"Recognise and use formal grammatical forms where appropriate."},
+{q:8,area:"Register",text:'Rewrite more formally: "Kids can\'t just chuck rubbish everywhere."',marks:2,answer:"Children should not dispose of litter irresponsibly. (or equivalent)",skill:"Formal register.",target:"Select vocabulary and structures appropriate to formal writing."},
+{q:9,area:"Grammar",text:'Identify the perfect form: "She had finished before the bell rang."',marks:1,answer:"had finished",skill:"Perfect verb form.",target:"Use perfect forms of verbs accurately."},
+{q:10,area:"Cohesion",text:'Choose the best formal connective: "The proposal is expensive; ___, it may save money long term." A) however B) because C) meanwhile',marks:1,answer:"A",skill:"Cohesive devices.",target:"Use cohesive devices to link ideas logically."},
+{q:11,area:"Punctuation",text:'Add punctuation: "The journey was difficult nevertheless we arrived on time."',marks:2,answer:"The journey was difficult; nevertheless, we arrived on time.",skill:"Semicolon + connective.",target:"Control punctuation between independent clauses."},
+{q:12,area:"Punctuation",text:'Correct: "The three priorities are: safety; cost; and access."',marks:1,answer:"Accept if consistently punctuated list.",skill:"Semicolons in complex lists.",target:"Use semicolons in lists where items require clear separation."},
+{q:13,area:"Spelling",text:"Correct: occassion",marks:1,answer:"occasion",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:14,area:"Spelling",text:"Correct: priviledge",marks:1,answer:"privilege",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:15,area:"Spelling",text:"Correct: neccessary",marks:1,answer:"necessary",skill:"Statutory spelling.",target:"Spell common Years 5–6 statutory words accurately."},
+{q:16,area:"Morphology",text:'Explain how the prefix "inter-" changes the meaning of "national" in "international".',marks:1,answer:"It means between/among nations.",skill:"Morphology.",target:"Use knowledge of prefixes, roots and morphology to support spelling and meaning."},
+{q:17,area:"Grammar",text:'Rewrite to avoid repetition: "The council considered the plan. The council rejected the plan because the council found it expensive."',marks:2,answer:"Any cohesive rewrite using pronouns/substitution.",skill:"Cohesion.",target:"Use cohesive devices across clauses and sentences."},
+{q:18,area:"Editing",text:'Correct four errors: "Although the weather was poor the teams performance was excelent; they didnt give up."',marks:4,answer:"Although the weather was poor, the team's performance was excellent; they didn't give up.",skill:"Editing/proofreading.",target:"Proofread and edit grammar, punctuation and spelling independently."},
+{q:19,area:"Grammar",text:"Which sentence is most appropriate for a formal report? A) Loads of people liked it. B) A significant majority of respondents supported the proposal.",marks:1,answer:"B",skill:"Formal register.",target:"Select vocabulary and grammar that reflect formal purpose and audience."},
+{q:20,area:"Composition",text:'Combine into one controlled sentence: "The road was closed. We took another route. We still arrived on time."',marks:2,answer:"Any grammatically accurate complex/compound sentence preserving meaning.",skill:"Sentence control/cohesion.",target:"Vary sentence structures and punctuation to create controlled, cohesive writing."}
+]
+};
+
+/* ---------------- WRITING TASKS & RUBRIC ---------------- */
+const WRITING_TASKS = {
+4:{title:"Narrative task", prompt:"Write a story in which a character discovers something unexpected.", admin:"25–35 minutes. The pupil may plan independently for up to 5 minutes. Do not provide a feature checklist telling the pupil which grammar or punctuation to include."},
+5:{title:"Non-fiction task", prompt:"Write a newspaper report about an unusual event that happened at school.", admin:"30–40 minutes. The pupil may create their own brief plan. Provide only the purpose and audience; do not over-scaffold language features."},
+6:{title:"Formal persuasive task", prompt:"Write a formal letter to the headteacher proposing one change that would improve school life. Explain the problem, your proposal and why it should be considered.", admin:"35–45 minutes. The pupil may independently plan and use normal classroom reference resources where permitted. Do not provide detailed success criteria that prescribe exact grammar or punctuation."}
+};
+const RUBRIC_AREAS = ["Ideas & purpose","Organisation & paragraphing","Sentence structure","Vocabulary","Grammar","Punctuation","Spelling","Editing & independence"];
+const RUBRIC_LEVELS = {1:"Gap — limited evidence; frequent errors or heavy support",2:"Developing — some correct use but inconsistent; prompts often needed",3:"Secure — appropriate and generally accurate independent use",4:"Strong — consistent, controlled use; strong evidence for the year expectation"};
+
+/* =========================================================
+   STRATEGY BANK — generic evidence-informed strategies
+   looked up by domain / reading skill / grammar area keyword
+   ========================================================= */
+function getStrategies(subject, domainOrArea){
+  const d = (domainOrArea||"").toLowerCase();
+  const bank = {
+    "value of the digit":["Use place-value grids and base-10 apparatus to build each digit's value.","Practise partitioning numbers to show what each digit represents.","Use a place-value chart with headers (millions/thousands/hundreds/tens/ones)."],
+    "value of digits":["Use place-value grids and base-10 apparatus to build each digit's value.","Practise partitioning numbers to show what each digit represents.","Use a place-value chart with headers (millions/thousands/hundreds/tens/ones)."],
+    "order and compare":["Use number lines and place-value grids to compare digit by digit.","Practise ordering mixed sets of numbers from a shuffled card set.","Use inequality symbols (<, >) alongside place-value reasoning."],
+    "round":["Use number lines to see which multiple of 10/100/1,000 a number is closer to.","Practise rounding using a place-value grid with the rounding digit highlighted.","Use real-life rounding contexts (money, distances) to build purpose."],
+    "1,000 more or less":["Use a place-value grid and physically move counters up/down a column.","Practise counting on and back in 1s, 10s, 100s and 1,000s from varied starting points.","Use a number line marked in 1,000s to visualise the jump."],
+    "multiples of 25":["Practise skip-counting in 25s, 50s and other multiples using a number line.","Link counting patterns to real contexts (money in 25s, clock quarters).","Use a hundred square to spot and extend multiple patterns."],
+    "estimat":["Practise rounding each number before estimating an answer.","Compare an estimate with the exact calculated answer to check reasonableness.","Use 'roughly how many/much' real-life problems to build estimation habits."],
+    "factor pairs":["Use arrays to find all factor pairs of a number systematically.","Practise listing factor pairs in order from smallest to largest.","Link factor pairs to known times-table facts."],
+    "factors":["Use arrays to find all factor pairs of a number systematically.","Practise listing factor pairs in order from smallest to largest.","Link factor pairs to known times-table facts."],
+    "common factors":["Use Venn diagrams to compare the factors of two numbers.","Practise listing factors of each number before finding what's shared.","Link common factors to simplifying fractions."],
+    "common multiples":["Use skip-counting lists for each number to spot shared multiples.","Practise finding the lowest common multiple with small number pairs first.","Link common multiples to adding fractions with different denominators."],
+    "prime and composite":["Use a hundred square and cross out multiples to reveal the primes (Sieve of Eratosthenes).","Practise testing numbers for factors other than 1 and themselves.","Build a reference list of primes up to 100 for quick recall."],
+    "square and cube numbers":["Use square/cube arrays or building blocks to see the pattern visually.","Practise building a reference table of square and cube numbers.","Link square numbers to the area of a square, cube numbers to the volume of a cube."],
+    "fraction-decimal equivalence":["Use a fraction wall alongside a decimal number line to show the link.","Practise converting between the two forms using known benchmarks (1/4, 1/2, 3/4).","Use money (pounds and pence) as a real-life fraction-decimal context."],
+    "decimal equivalents of 1/4":["Use a fraction wall alongside a decimal number line to show the link.","Practise converting between the two forms using known benchmarks (1/4, 1/2, 3/4).","Use money (pounds and pence) as a real-life fraction-decimal context."],
+    "percentage":["Use a hundred square to visualise percentages as 'out of 100'.","Practise common percentage benchmarks (10%, 25%, 50%) before harder ones.","Apply percentages to real-life contexts such as discounts and test scores."],
+    "convert between common units":["Use a unit-conversion ladder showing how each unit relates to the next.","Practise converting in both directions (larger to smaller and back).","Use real measuring tools so conversions feel concrete, not abstract."],
+    "perimeter":["Use physical shapes and a ruler to measure and add each side.","Practise finding perimeter from a grid before moving to given measurements.","Compare shapes with the same perimeter but different areas to build understanding."],
+    "area of rectilinear":["Practise counting squares on a grid before introducing the formula.","Compare shapes with the same area but different perimeters.","Use squared paper to draw shapes with a target area."],
+    "area of rectangle":["Model area as rows × columns using an array before the formula.","Practise finding area from given dimensions and from a grid.","Compare shapes with the same area but different perimeters."],
+    "area of triangle":["Show how a triangle is half of a surrounding rectangle to justify the formula.","Practise identifying base and height correctly, including in non-right-angled triangles.","Use squared paper to check answers by counting squares."],
+    "classify angles":["Use an angle tester or protractor to build a feel for angle sizes.","Sort a set of angles into acute/right/obtuse/reflex before naming them.","Compare angles to a known right angle as a benchmark."],
+    "angle classification":["Use an angle tester or protractor to build a feel for angle sizes.","Sort a set of angles into acute/right/obtuse/reflex before naming them.","Compare angles to a known right angle as a benchmark."],
+    "lines of symmetry":["Use mirrors or folding paper shapes to find lines of symmetry practically.","Practise on regular shapes first, then irregular ones.","Draw the missing half of a shape given one line of symmetry."],
+    "classify quadrilaterals":["Sort a set of shapes by their properties (sides, angles, parallel lines).","Use a shape-properties table to compare quadrilaterals side by side.","Build shapes with geo-strips to explore what makes each one unique."],
+    "classify geometric shapes":["Sort a set of shapes by their properties (sides, angles, parallel lines).","Use a shape-properties table to compare quadrilaterals side by side.","Build shapes with geo-strips to explore what makes each one unique."],
+    "regular and irregular polygons":["Compare regular and irregular versions of the same shape side by side.","Check equal sides/angles practically with a ruler and protractor.","Sort a mixed set of polygons into regular and irregular groups."],
+    "charts and graphs":["Practise reading values from a range of chart types (bar, line, pie).","Ask comparison questions (more than/fewer than/difference) about real data.","Have pupils construct their own simple chart from a small data set."],
+    "line graphs":["Practise reading values between plotted points on a line graph.","Ask 'how much did it change between two points' questions regularly.","Have pupils construct their own simple line graph from a small data set."],
+    "pie charts":["Link pie chart sections back to fractions/percentages of the whole.","Practise finding a fraction of the total shown by a chart segment.","Use real, relatable survey data pupils have collected themselves."],
+    "timetables":["Practise reading real bus/train timetables for relevant journeys.","Model calculating duration by counting on from a start time.","Use a clock face alongside timetables to build time-interval fluency."],
+    "mean as an average":["Model 'share out equally' with counters before introducing the mean formula.","Practise finding the mean of small, simple data sets first.","Compare the mean with the range to build wider data-handling understanding."],
+    "negative numbers":["Use a number line that extends below zero for hands-on practice.","Practise counting through zero in small steps before larger jumps.","Use real-life contexts (temperature, bank balance) to make it concrete."],
+    "roman numerals":["Build a reference chart of Roman numeral values (I, V, X, L, C, D, M).","Practise constructing numbers from the largest value down.","Link Roman numerals to real contexts (clock faces, film release years)."],
+    "mental calculation":["Practise a 'calculation of the day' using known facts and place value.","Build fluency with number bonds and times tables to speed up mental work.","Model different mental strategies (partitioning, compensating) explicitly."],
+    "similar shapes and scale factors":["Use enlargement on squared paper to build a feel for scale factor.","Practise identifying corresponding sides on similar shapes.","Link scale factor to ratio and real-life maps/models."],
+    "simple formulae":["Use a function-machine model before introducing algebraic notation.","Practise substituting different values into the same formula.","Link formulae to real contexts pupils can check by working backwards."],
+    "linear number sequences":["Use concrete objects to build each step of a growing pattern.","Practise finding and stating the term-to-term rule explicitly.","Predict a future term before checking by continuing the sequence."],
+    "equation with two unknowns":["Use concrete objects to find different combinations that fit the rule.","Practise systematically listing possible pairs before selecting valid ones.","Link to real contexts (sharing totals between two people)."],
+    "miles and kilometres":["Use a simple conversion benchmark (5 miles ≈ 8 km) with real journeys.","Practise converting in both directions using the same benchmark.","Compare estimated and exact conversions to build number sense."],
+    "volume of cubes and cuboids":["Build cuboids from unit cubes to see length × width × height concretely.","Practise finding volume from a diagram and from given dimensions.","Compare cuboids with the same volume but different dimensions."],
+    "angle facts":["Practise angle facts (on a line = 180°, around a point = 360°) with diagrams.","Use missing-angle problems that require one known fact to solve.","Build a quick-reference chart of key angle facts for the year group."],
+    "conversion and calculation of time":["Use an analogue clock face alongside digital times to build fluency.","Practise counting on in minutes/hours to find durations.","Use real timetables and schedules as practice contexts."],
+    "commonly confused words":["Keep a personal 'tricky words' log with example sentences for each.","Practise choosing the correct word in short cloze (gap-fill) sentences.","Use mnemonics to distinguish frequently confused pairs."],
+    "present perfect":["Compare present perfect and simple past forms side by side in context.","Practise converting simple-past sentences into the present perfect.","Discuss when each tense is the natural choice in real examples."],
+    "perfect forms of verbs":["Compare present, past and perfect forms side by side in context.","Practise converting sentences between tenses.","Discuss when each form is the natural choice in real examples."],
+    "spelling rules when changing word forms":["Teach the specific rule explicitly (e.g. y→ies) with a worked example.","Practise applying the rule to a bank of similar words.","Sort words by which spelling rule they follow."],
+    "commas accurately in lists":["Model punctuating lists with commas using varied real examples.","Practise adding commas to unpunctuated lists.","Discuss the 'and' rule before the final list item."],
+    "commas to clarify meaning":["Compare a sentence with and without the comma to show the meaning shift.","Practise identifying where a missing comma causes ambiguity.","Build a bank of 'famous' ambiguous examples for discussion."],
+    "formal grammatical forms":["Compare informal and formal versions of the same sentence.","Practise identifying and using subjunctive/formal forms in context.","Build a bank of formal sentence starters and structures."],
+    "cohesive devices across clauses":["Teach a bank of cohesive devices (pronouns, adverbials, synonyms, conjunctions).","Practise editing a paragraph to add cohesive links between sentences.","Model cohesion explicitly in shared writing before independent practice."],
+    "punctuation between independent clauses":["Model identifying independent clauses before choosing how to join them.","Practise joining clause pairs with semicolons, full stops or connectives.","Compare different punctuation choices and their effect on pace/formality."],
+    "place value":["Use place-value grids and base-10 apparatus.","Practise partitioning numbers in different ways.","Use number lines to compare and order."],
+    "addition":["Use column methods with place-value counters.","Practise inverse-check strategies after calculating.","Estimate before calculating to build number sense."],
+    "subtraction":["Use column methods with place-value counters.","Practise inverse-check strategies after calculating.","Estimate before calculating to build number sense."],
+    "multiplication":["Daily short bursts of times-table fluency practice.","Use arrays and the grid method to build understanding.","Link multiplication and division as inverse operations."],
+    "division":["Daily short bursts of times-table fluency practice.","Use arrays and the grid method to build understanding.","Link multiplication and division as inverse operations."],
+    "four operations":["Practise choosing the correct operation from worded problems.","Use bar models to represent multi-step problems.","Build fluency with the order of operations."],
+    "fractions":["Use fraction walls and bar models to build equivalence.","Practise converting between fractions, decimals and percentages.","Use pizza/shape models before abstract notation."],
+    "decimals":["Use place-value grids extended to decimals.","Link decimals explicitly to fractions and percentages.","Practise ordering decimals using place-value columns."],
+    "%":["Use bar models to link percentages, fractions and decimals.","Practise common percentage benchmarks (10%, 25%, 50%).","Apply percentages to real-life contexts (money, discounts)."],
+    "ratio":["Use bar models to represent ratio problems.","Practise scaling recipes/quantities up and down.","Link ratio language to multiplication and division facts."],
+    "algebra":["Use concrete and pictorial representations before abstract symbols.","Practise function-machine style problems.","Build fluency with substitution using known values."],
+    "measurement":["Use real measuring tools and objects for hands-on practice.","Practise converting units using place-value knowledge.","Apply measurement skills to real-life problem solving."],
+    "geometry":["Use physical shapes, angle tools and geoboards.","Practise classifying and reasoning about shape properties.","Use coordinate grids and games for position and direction."],
+    "position":["Use coordinate grids and simple games for position and direction.","Practise plotting, translating and reflecting points."],
+    "statistics":["Practise reading and interpreting real data sets and charts.","Give pupils opportunities to construct their own charts.","Use comparison questions to build data-interpretation skills."],
+    "vocabulary":["Pre-teach key vocabulary in context before reading.","Build a personal vocabulary bank with pupil-friendly definitions.","Use word webs to explore related words and synonyms."],
+    "retrieval":["Practise skimming and scanning for key words.","Model highlighting or underlining evidence in the text.","Use short, timed retrieval-question drills."],
+    "inference":["Model 'point – evidence – explain' answers.","Use regular inference question stems in guided reading.","Discuss characters' feelings and motives using text evidence."],
+    "prediction":["Pause during shared reading to predict what happens next.","Ask pupils to justify predictions using text clues."],
+    "summary":["Practise reducing a paragraph to one sentence.","Use graphic organisers to identify main ideas.","Model separating key information from detail."],
+    "language":["Explore the effect of specific word and phrase choices.","Compare the original text with an alternative version.","Discuss how figurative language creates images or mood."],
+    "structure":["Discuss why a writer places information in a particular order.","Explore how a paragraph's position affects meaning."],
+    "comparison":["Use compare/contrast frames across two texts or sections.","Practise identifying similarities and differences with evidence."],
+    "fact/opinion":["Practise sorting statements into fact and opinion.","Discuss how writers use evidence to support claims."],
+    "analysis":["Discuss authorial choices and their intended effect on the reader.","Compare how different word choices would change meaning."],
+    "explanation":["Practise explaining information from non-fiction in pupils' own words.","Use 'because/so/therefore' frames to build explanation skills."],
+    "noun phrase":["Model expanding noun phrases using adjectives and prepositional phrases.","Practise 'upgrading' simple noun phrases in shared writing."],
+    "adverbial":["Model fronted adverbials in shared writing.","Practise identifying the comma boundary after an adverbial."],
+    "pronoun":["Practise identifying repeated nouns and replacing with pronouns.","Use cohesion-editing exercises on short paragraphs."],
+    "speech":["Model direct-speech punctuation using colour-coded examples.","Practise punctuating short dialogues."],
+    "paragraph":["Use paragraph-planning frames (topic/time/place changes).","Practise identifying where a new paragraph should begin."],
+    "adjective":["Practise identifying and generating adjectives in context.","Play word-class sorting games."],
+    "adverb":["Practise identifying and generating adverbs in context.","Play word-class sorting games."],
+    "prefix":["Teach common prefixes explicitly with their meanings.","Practise building words from root + prefix."],
+    "suffix":["Teach common suffixes explicitly with their meanings.","Practise building words from root + suffix."],
+    "homophone":["Keep a personal homophones log with example sentences.","Practise choosing the correct homophone in context."],
+    "statutory":["Use look-cover-write-check with statutory word lists.","Group words by spelling pattern rather than by list order."],
+    "apostrophe":["Model singular vs plural possession with visual examples.","Practise editing sentences to correct apostrophe errors."],
+    "tense":["Practise identifying and correcting tense-shift errors.","Model consistent tense in shared writing."],
+    "conjunction":["Practise joining simple sentences using a bank of conjunctions.","Model how conjunctions change the relationship between ideas."],
+    "editing":["Teach a consistent proofreading routine (read aloud, check punctuation, check spelling).","Practise editing short deliberately-flawed passages."],
+    "relative clause":["Model embedding relative clauses in shared writing.","Practise combining two simple sentences using a relative clause."],
+    "modal":["Explore how different modal verbs change certainty/obligation.","Practise selecting the most appropriate modal verb for context."],
+    "parenthesis":["Model using commas, brackets and dashes for parenthesis.","Practise adding extra information to sentences using parenthesis."],
+    "cohesion":["Teach a bank of cohesive devices (pronouns, adverbials, synonyms).","Practise editing a paragraph to remove repeated nouns."],
+    "colon":["Model using colons to introduce lists and explanations.","Practise punctuating list introductions."],
+    "semicolon":["Model joining two independent clauses with a semicolon.","Practise identifying independent clauses before punctuating."],
+    "hyphen":["Explore how hyphens change meaning in compound expressions.","Practise spotting ambiguous phrases that need a hyphen."],
+    "register":["Compare informal and formal versions of the same sentence.","Build a bank of formal vocabulary and sentence starters."],
+    "passive":["Model transforming active sentences into the passive voice.","Discuss when passive voice is used for effect in real texts."],
+    "morphology":["Explore root words, prefixes and suffixes as a spelling strategy.","Build word families from a shared root."]
+  };
+  for(const key in bank){ if(d.includes(key)) return bank[key]; }
+  if(subject==="writing") return ["Model the target feature in shared/guided writing before independent use.","Provide a worked example the pupil can annotate.","Give regular short independent writing opportunities to apply the feature."];
+  return ["Provide explicit, modelled teaching of this skill in short, frequent sessions.","Use guided practice before independent application.","Check for independent transfer through varied practice tasks."];
+}
+
+function successCriteria(subject){
+  if(subject==="writing") return "The feature is demonstrated consistently in independent writing across at least three suitable pieces or checks.";
+  return "At least 80% accuracy on three separate checks, including at least one independent application.";
+}
+
+/* =========================================================
+   APP STATE & STORAGE
+   ========================================================= */
+let DB = { students:{}, results:{}, targets:{}, progress:{} };
+let CURRENT = { user:null, studentId:null, screen:"HOME", assessSubject:null, assessYear:null };
+
+async function loadDB(){
+  try{
+    const r = await window.storage.get('db', true);
+    if(r && r.value) DB = JSON.parse(r.value);
+  }catch(e){ /* no existing db yet */ }
+}
+let saveTimer=null;
+function saveDB(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set('db', JSON.stringify(DB), true); }
+    catch(e){ console.error("Save failed", e); }
+  }, 250);
+}
+
+function uid(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* =========================================================
+   ACCESS GATE
+   ========================================================= */
+async function attemptEntry(){
+  const name = document.getElementById('gname').value.trim();
+  const email = document.getElementById('gemail').value.trim();
+  const code = document.getElementById('gcode').value.trim();
+  const err = document.getElementById('gateError');
+  if(!name || !email){ err.textContent="Please enter your name and school email."; err.style.display="block"; return; }
+  if(code !== ACCESS_CODE){ err.style.display="block"; err.textContent="That access code isn't recognised. Please check with the Inclusion lead."; return; }
+  err.style.display="none";
+  CURRENT.user = {name, email};
+  await loadDB();
+  document.getElementById('gate').style.display='none';
+  document.getElementById('shell').style.display='flex';
+  document.getElementById('whoami').textContent = name;
+  const storedLogo = localStorageSafeGet();
+  buildTabs();
+  goTo('HOME');
+}
+function localStorageSafeGet(){ return null; } // browser storage not permitted; logo kept in-memory/session only
+
+let SCHOOL_LOGO_DATAURL = null;
+function handleLogoUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    SCHOOL_LOGO_DATAURL = ev.target.result;
+    document.getElementById('headerLogoWrap').innerHTML = '<img class="school-logo" src="'+SCHOOL_LOGO_DATAURL+'">';
+    if(CURRENT.screen==='REPORT') render();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const TAB_LIST = ["HOME","STUDENTS","ASSESSMENT","RESULTS","TARGETS","REPORT"];
+function buildTabs(){
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = TAB_LIST.map(t=>`<button id="tab-${t}" onclick="goTo('${t}')">${t}</button>`).join('');
+}
+function goTo(screen){
+  CURRENT.screen = screen;
+  TAB_LIST.forEach(t=>document.getElementById('tab-'+t).classList.toggle('active', t===screen));
+  render();
+}
+function render(){
+  const app = document.getElementById('app');
+  switch(CURRENT.screen){
+    case 'HOME': app.innerHTML = renderHome(); break;
+    case 'STUDENTS': app.innerHTML = renderStudents(); break;
+    case 'ASSESSMENT': app.innerHTML = renderAssessment(); break;
+    case 'RESULTS': app.innerHTML = renderResults(); break;
+    case 'TARGETS': app.innerHTML = renderTargets(); break;
+    case 'REPORT': app.innerHTML = renderReport(); break;
+  }
+}
+
+function currentStudent(){ return CURRENT.studentId ? DB.students[CURRENT.studentId] : null; }
+
+function studentPill(s){
+  return `<span class="chip">${s.yearGroup}</span><span class="chip">${s.subjectsLabel}</span>`;
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function renderHome(){
+  const students = Object.values(DB.students).sort((a,b)=> (b.assessmentDate||"").localeCompare(a.assessmentDate||""));
+  const s = currentStudent();
+  return `
+  <div class="card">
+    <h2>Welcome, ${CURRENT.user.name.split(' ')[0]}</h2>
+    <p class="muted">Search for a pupil, or register a new one, to begin a baseline assessment, review results, approve targets or generate a report.</p>
+    <div class="field" style="max-width:420px;">
+      <label>Find a pupil</label>
+      <input type="text" placeholder="Search by name..." oninput="filterHomeList(this.value)">
+    </div>
+  </div>
+  <div class="card">
+    <h2>Pupils <span class="num">${students.length}</span></h2>
+    <div id="homeList">
+      ${students.length ? students.map(homeRow).join('') : `<div class="empty-state"><h3>No pupils registered yet</h3><p>Go to STUDENTS to register your first pupil.</p></div>`}
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="goTo('STUDENTS')">+ Register a pupil</button></div>
+  </div>`;
+}
+function homeRow(s){
+  return `<div class="student-row" onclick="selectStudent('${s.id}')">
+    <div><div class="student-name">${s.name} ${studentPill(s)}</div><div class="student-meta">${s.class||''} · Assessed ${s.assessmentDate||'—'} · Assessor: ${s.assessor||'—'}</div></div>
+    <div class="muted">${statusBadgeText(s)} →</div>
+  </div>`;
+}
+function statusBadgeText(s){ return s.status || 'Active'; }
+function filterHomeList(q){
+  q=q.toLowerCase();
+  const rows = document.querySelectorAll('#homeList .student-row');
+  rows.forEach(r=>{ r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+}
+function selectStudent(id){ CURRENT.studentId = id; goTo('RESULTS'); }
+
+/* =========================================================
+   STUDENTS
+   ========================================================= */
+function renderStudents(){
+  const students = Object.values(DB.students).sort((a,b)=> a.name.localeCompare(b.name));
+  return `
+  <div class="card">
+    <h2><span class="num">1</span> Register a pupil</h2>
+    <div class="grid3">
+      <div class="field"><label>Pupil name</label><input id="f_name" type="text" placeholder="e.g. Sara Al-Otaibi"></div>
+      <div class="field"><label>Year group</label><select id="f_year"><option value="Y4">Y4</option><option value="Y5">Y5</option><option value="Y6">Y6</option></select></div>
+      <div class="field"><label>Class</label><input id="f_class" type="text" placeholder="e.g. 5B"></div>
+      <div class="field"><label>Date enrolled</label><input id="f_enrolled" type="date"></div>
+      <div class="field"><label>Assessment date</label><input id="f_assessdate" type="date"></div>
+      <div class="field"><label>Review date</label><input id="f_review" type="date"></div>
+      <div class="field"><label>English required?</label><select id="f_eng"><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div class="field"><label>Maths required?</label><select id="f_maths"><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div class="field"><label>Assessor</label><input id="f_assessor" type="text" value="${CURRENT.user.name}"></div>
+    </div>
+    <div class="field"><label>Notes (optional)</label><textarea id="f_notes" placeholder="Any relevant context..."></textarea></div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="createStudent()">Save pupil record</button></div>
+  </div>
+  <div class="card">
+    <h2>All pupils <span class="num">${students.length}</span></h2>
+    ${students.length ? students.map(s=>`
+      <div class="student-row" onclick="selectStudent('${s.id}')">
+        <div><div class="student-name">${s.name} ${studentPill(s)}</div><div class="student-meta">${s.class||''} · ${s.yearGroup} · Assessor: ${s.assessor||'—'}</div></div>
+        <button class="btn btn-ghost" onclick="event.stopPropagation(); deleteStudent('${s.id}')">Remove</button>
+      </div>`).join('') : `<p class="muted">No pupils yet.</p>`}
+  </div>`;
+}
+function createStudent(){
+  const name = document.getElementById('f_name').value.trim();
+  if(!name){ alert('Please enter the pupil name.'); return; }
+  const eng = document.getElementById('f_eng').value==='yes';
+  const maths = document.getElementById('f_maths').value==='yes';
+  const id = uid();
+  const subjectsLabel = eng && maths ? 'Both' : eng ? 'English' : maths ? 'Maths' : 'None';
+  DB.students[id] = {
+    id, name,
+    yearGroup: document.getElementById('f_year').value,
+    class: document.getElementById('f_class').value.trim(),
+    dateEnrolled: document.getElementById('f_enrolled').value,
+    assessmentDate: document.getElementById('f_assessdate').value,
+    reviewDate: document.getElementById('f_review').value,
+    englishRequired: eng, mathsRequired: maths, subjectsLabel,
+    assessor: document.getElementById('f_assessor').value.trim(),
+    notes: document.getElementById('f_notes').value.trim(),
+    status:'Active'
+  };
+  DB.results[id] = DB.results[id] || {maths:{}, reading:{}, grammar:{}, writing:{}};
+  DB.targets[id] = DB.targets[id] || [];
+  DB.progress[id] = DB.progress[id] || [];
+  saveDB();
+  CURRENT.studentId = id;
+  const queue = subjectQueueFor(DB.students[id]);
+  CURRENT.assessSubject = queue[0] || 'maths';
+  CURRENT.qIndex = 0;
+  goTo('ASSESSMENT');
+}
+function deleteStudent(id){
+  if(!confirm('Remove this pupil record? This cannot be undone.')) return;
+  delete DB.students[id]; delete DB.results[id]; delete DB.targets[id]; delete DB.progress[id];
+  if(CURRENT.studentId===id) CURRENT.studentId=null;
+  saveDB(); render();
+}
+
+/* =========================================================
+   ASSESSMENT — the pupil takes the diagnostic unsupervised.
+   Objective items are auto-marked on the spot; open/constructed
+   items are queued for teacher marking on RESULTS.
+   ========================================================= */
+function subjectQueueFor(s){
+  const q = [];
+  if(s.mathsRequired) q.push('maths');
+  if(s.englishRequired) q.push('reading','grammar','writing');
+  return q;
+}
+function subjectLabel(sub){ return {maths:'Mathematics', reading:'Reading', grammar:'Grammar & Spelling', writing:'Independent Writing'}[sub]; }
+
+// Heuristic: does this item have one fixed, checkable answer, or does it need a
+// human to judge it? Every item still lands in the Marking Queue either way —
+// this only decides whether the queue pre-fills the mark for the assessor to
+// confirm/override, or leaves it blank for them to enter from scratch.
+function isAutoGradable(sub, item){
+  if(sub==='reading' || sub==='writing') return false; // open constructed responses — always teacher-marked from scratch
+  const ans = (item.answer || '').trim();
+  const text = item.text || '';
+  if(!ans) return false;
+
+  // Explicit "this answer is genuinely open/variable" signals in the mark scheme text —
+  // these have no single fixed answer to check against, so leave them for the teacher.
+  const openAnswer = /^Any /i.test(ans) || /e\.g\.,?/i.test(ans) || /^Accept /i.test(ans) || /reasonable/i.test(ans) || /plausible/i.test(ans) || /depending/i.test(ans) || /valid pair/i.test(ans) || /coherent/i.test(ans) || /grammatically accurate/i.test(ans) || /verbally/i.test(ans);
+  if(openAnswer) return false;
+
+  // Grammar & Spelling has one definitive correct form for almost every item —
+  // spelling, punctuation and grammar corrections are an exact science, so auto-mark
+  // everything except the handful with genuinely open wording above, or a question
+  // that explicitly wants the pupil's own free explanation / a verbally-given example.
+  if(sub==='grammar'){
+    const needsOwnWords = /Give a reason/i.test(text) || /organised most clearly/i.test(text);
+    return !needsOwnWords;
+  }
+
+  // Maths: a short numeric / symbol-only answer (numbers, units, ×, /, £, %, degree
+  // signs, list separators) is safe to auto-mark however it's laid out...
+  const isMostlyNumeric = /^[\d\s,;.\-–°%£$\/×x()]+$/i.test(ans);
+  if(isMostlyNumeric) return true;
+  // ...or a question that explicitly wants an explanation/working shown.
+  const openQuestion = /^Explain/i.test(text) || /Give a reason/i.test(text) || /^Discuss/i.test(text) || /^Describe/i.test(text);
+  if(openQuestion) return false;
+  // ...otherwise, only auto-mark short word-like answers (up to 4 words) that
+  // don't read as a full explanatory sentence.
+  const wordCount = ans.split(/\s+/).filter(Boolean).length;
+  const looksLikeFullSentence = /[.!?]['")\]]?$/.test(ans) && wordCount > 4;
+  const hasEmbeddedQuote = /["“”]/.test(ans);
+  if(wordCount <= 4 && !looksLikeFullSentence && !hasEmbeddedQuote) return true;
+
+  return false;
+}
+function normalizeForCompare(s){
+  return (s||'').toLowerCase().replace(/£/g,'').replace(/per\s*cent/g,'%').replace(/[^\w%.\/-]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function numsOnly(s){ return ((s||'').match(/-?\d+(\.\d+)?/g)||[]).join(','); }
+function singleAnswerMatch(expected, pupilText){
+  const nExp = normalizeForCompare(expected);
+  const nGot = normalizeForCompare(pupilText);
+  if(!nExp || !nGot) return false;
+  if(nExp === nGot) return true;
+  const numExp = numsOnly(expected), numGot = numsOnly(pupilText);
+  if(numExp && numExp === numGot) return true;
+  if(nExp.length<=25 && nGot.includes(nExp)) return true;
+  if(nGot.length>=3 && nGot.length<=25 && nExp.includes(nGot)) return true;
+  return false;
+}
+function checkAutoAnswer(item, pupilText){
+  if(!pupilText || !pupilText.trim()) return false;
+  // Some mark schemes list acceptable alternatives separated by "or"
+  const alternatives = (item.answer||'').split(/\s+or\s+/i).map(a=>a.trim()).filter(Boolean);
+  const candidates = alternatives.length ? alternatives : [item.answer||''];
+  return candidates.some(alt => singleAnswerMatch(alt, pupilText));
+}
+
+
+// Normalises each bank into a flat list of {num, key, marks, text, answer, label, passageIndex, auto}
+function getSubjectItems(sub, yearNum){
+  let list = [];
+  if(sub==='maths') list = MATHS[yearNum].map(it=>({num:it.q, key:'m'+it.q, marks:it.marks, text:it.text, answer:it.answer, label:it.domain+' · '+it.code}));
+  else if(sub==='reading') list = READING[yearNum].items.map(it=>({num:it.q, key:'r'+it.q, marks:it.marks, text:it.text, answer:it.answer, label:it.skill, passageIndex: it.q<=6?0:1}));
+  else if(sub==='grammar') list = GRAMMAR[yearNum].map(it=>({num:it.q, key:'g'+it.q, marks:it.marks, text:it.text, answer:it.answer, label:it.area}));
+  list.forEach(it=> it.auto = isAutoGradable(sub, it));
+  return list;
+}
+
+function renderAssessment(){
+  const s = currentStudent();
+  if(!s) return noStudentSelected();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const queue = subjectQueueFor(s);
+  if(!queue.length) return `<div class="card"><div class="empty-state"><h3>No subject selected</h3><p>This pupil isn't marked as needing English or Maths. Edit the record on STUDENTS.</p></div></div>`;
+  const sub = queue.includes(CURRENT.assessSubject) ? CURRENT.assessSubject : queue[0];
+  CURRENT.assessSubject = sub;
+  if(CURRENT.qIndex===undefined || CURRENT.qIndex===null) CURRENT.qIndex = 0;
+  const allDone = queue.every(sub2=>subjectDone(s,sub2,yearNum));
+
+  const doneBanner = allDone ? `<div class="card" style="border-left:4px solid var(--secure); background:var(--secure-bg);">
+      <h2 style="margin:0;">Well done, ${s.name.split(' ')[0]} — you've finished!</h2>
+      <p style="margin-top:6px;">Please let your teacher know you're done. Some of your answers still need to be checked by a teacher before your results are ready.</p>
+    </div>` : '';
+
+  const switcher = `<div class="btn-row">
+      ${queue.map(sub2=>`<button class="btn ${sub===sub2?'btn-primary':'btn-ghost'}" onclick="setAssessSub('${sub2}')">${subjectLabel(sub2)}${subjectDone(s,sub2,yearNum)?' ✓':''}</button>`).join('')}
+    </div>`;
+
+  const header = `<div class="card">
+    <h2>${s.name}'s assessment <span class="chip">${s.yearGroup}</span></h2>
+    <p class="muted">Answer each question as best you can. There's no time limit, and you can skip any question and come back to it.</p>
+    ${switcher}
+  </div>`;
+
+  if(sub==='writing') return doneBanner + header + renderWritingTake(s, yearNum);
+  return doneBanner + header + renderQuestionRunner(s, yearNum, sub);
+}
+function subjectDone(s, sub, yearNum){
+  if(sub==='writing'){
+    const stored = DB.results[s.id].writing||{};
+    return !!(stored.__piece && stored.__piece.trim());
+  }
+  const items = getSubjectItems(sub, yearNum);
+  const stored = DB.results[s.id][sub]||{};
+  return items.every(it=>{ const r = stored[it.key]; return r && (r.skipped || (r.answerText && r.answerText.trim())); });
+}
+function noStudentSelected(){
+  return `<div class="card"><div class="empty-state"><h3>No pupil selected</h3><p>Choose a pupil from HOME or STUDENTS first.</p><button class="btn btn-primary" onclick="goTo('STUDENTS')">Go to Students</button></div></div>`;
+}
+function setAssessSub(sub){ CURRENT.assessSubject = sub; CURRENT.qIndex = 0; render(); }
+
+function renderQuestionRunner(s, yearNum, sub){
+  const items = getSubjectItems(sub, yearNum);
+  let idx = Math.max(0, Math.min(items.length-1, CURRENT.qIndex||0));
+  CURRENT.qIndex = idx;
+  const item = items[idx];
+  const stored = DB.results[s.id][sub] || {};
+  const rec = stored[item.key];
+  const passage = (sub==='reading') ? READING[yearNum].passages[item.passageIndex] : null;
+
+  return `<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+      <h2 style="margin:0;">${subjectLabel(sub)} — Question ${idx+1} of ${items.length}</h2>
+      ${rec&&rec.skipped?'<span class="pill na">Skipped</span>':''}
+    </div>
+    ${passage ? `<div class="passage"><h4>${passage.title}</h4><div>${passage.text.replace(/\n/g,'<br><br>')}</div></div>` : ''}
+    <div class="q-block" style="background:#fff;">
+      <div class="q-head"><span class="q-num">Q${item.num}</span><span class="q-domain">Max ${item.marks} mark${item.marks>1?'s':''}</span></div>
+      <div class="q-text" style="font-size:15.5px;">${item.text}</div>
+      <div class="field" style="margin-top:12px;">
+        <label>Your answer</label>
+        <textarea id="pupilAnswer" placeholder="Type your answer here...">${rec&&rec.answerText?rec.answerText:''}</textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" ${idx===0?'disabled':''} onclick="goPrev('${sub}',${idx})">← Previous</button>
+      <button class="skip-btn" onclick="explicitSkip('${sub}',${idx})">Skip this question</button>
+      ${idx<items.length-1 ? `<button class="btn btn-primary" onclick="goNext('${sub}',${idx})">Next question →</button>` : `<button class="btn btn-gold" onclick="goFinishSubject('${sub}',${idx})">Finish ${subjectLabel(sub)} →</button>`}
+    </div>
+  </div>`;
+}
+function saveCurrentAnswer(sub, idx, forceSkipIfEmpty){
+  const s = currentStudent();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const items = getSubjectItems(sub, yearNum);
+  const item = items[idx];
+  const ta = document.getElementById('pupilAnswer');
+  const text = ta ? ta.value.trim() : '';
+  const stored = DB.results[s.id][sub];
+  const existing = stored[item.key];
+  if(!text){
+    if(forceSkipIfEmpty && !(existing && existing.skipped)){
+      stored[item.key] = {answerText:'', score:null, max:item.marks, skipped:true};
+      saveDB();
+    }
+    return;
+  }
+  if(item.auto){
+    const correct = checkAutoAnswer(item, text);
+    stored[item.key] = {answerText:text, score: correct?item.marks:0, max:item.marks, skipped:false, autoGraded:true};
+  } else {
+    stored[item.key] = {answerText:text, score:undefined, max:item.marks, skipped:false, autoGraded:false};
+  }
+  saveDB();
+}
+function goPrev(sub, idx){ saveCurrentAnswer(sub, idx, false); CURRENT.qIndex = idx-1; render(); }
+function goNext(sub, idx){ saveCurrentAnswer(sub, idx, true); CURRENT.qIndex = idx+1; render(); }
+function explicitSkip(sub, idx){
+  const s = currentStudent();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const item = getSubjectItems(sub, yearNum)[idx];
+  DB.results[s.id][sub][item.key] = {answerText:'', score:null, max:item.marks, skipped:true};
+  saveDB();
+  const items = getSubjectItems(sub, yearNum);
+  if(idx < items.length-1){ CURRENT.qIndex = idx+1; render(); } else { goFinishSubject(sub, idx); }
+}
+function goFinishSubject(sub, idx){ saveCurrentAnswer(sub, idx, true); finishSubject(sub); }
+function finishSubject(sub){
+  const s = currentStudent();
+  const queue = subjectQueueFor(s);
+  const pos = queue.indexOf(sub);
+  if(pos < queue.length-1){ CURRENT.assessSubject = queue[pos+1]; CURRENT.qIndex = 0; render(); }
+  else { render(); }
+}
+
+function renderWritingTake(s, yearNum){
+  const task = WRITING_TASKS[yearNum];
+  const stored = DB.results[s.id].writing || {};
+  return `<div class="card">
+   <h2>Independent Writing — Year ${yearNum}</h2>
+   <p><strong>${task.title}:</strong> ${task.prompt}</p>
+   <p class="muted">Take your time — there's no time limit. Write your best independent piece below.</p>
+   <div class="field"><label>Your writing</label>
+     <textarea id="writingPiece" style="min-height:280px;" placeholder="Write your response here...">${stored.__piece||''}</textarea>
+   </div>
+   <div class="btn-row"><button class="btn btn-gold" onclick="finishWriting()">Finish writing</button></div>
+  </div>`;
+}
+function finishWriting(){
+  const s = currentStudent();
+  const ta = document.getElementById('writingPiece');
+  DB.results[s.id].writing.__piece = ta ? ta.value : '';
+  saveDB();
+  finishSubject('writing');
+}
+
+/* ---- Teacher-side writing rubric marking (used from the Marking Queue) ---- */
+function renderWritingMarking(s, yearNum){
+  const task = WRITING_TASKS[yearNum];
+  const stored = DB.results[s.id].writing || {};
+  if(!stored.__piece) return '';
+  return `<div class="card">
+   <h2>Mark independent writing — ${task.title}</h2>
+   <p class="muted">${task.prompt}</p>
+   <div class="passage"><h4>Pupil's piece</h4><div>${(stored.__piece||'').replace(/\n/g,'<br>')}</div></div>
+   <table class="rubric-table">
+    <tr><th>Rubric area</th><th>1 · Gap</th><th>2 · Developing</th><th>3 · Secure</th><th>4 · Strong</th><th>Rating</th></tr>
+    ${RUBRIC_AREAS.map(area=>{
+      const val = stored[area];
+      return `<tr><td>${area}</td><td colspan="4" class="muted" style="text-align:left; font-size:12px;">1 Gap · 2 Developing · 3 Secure · 4 Strong</td>
+        <td><select class="rubric-score" style="width:60px;" onchange="setWritingRating('${area}',this.value)">
+          <option value="">–</option>
+          ${[1,2,3,4].map(n=>`<option value="${n}" ${val==n?'selected':''}>${n}</option>`).join('')}
+        </select></td></tr>`;
+    }).join('')}
+   </table>
+   <p class="muted" style="margin-top:14px;">Do not generate a target solely because one rubric score is low — combine this with grammar/spelling evidence and teacher judgement.</p>
+  </div>`;
+}
+function setWritingRating(area, val){
+  const s = currentStudent();
+  DB.results[s.id].writing[area] = val ? Number(val) : null;
+  saveDB(); render();
+}
+
+/* =========================================================
+   SCORING ENGINE
+   ========================================================= */
+function statusFor(pct){
+  if(pct===null) return 'na';
+  if(pct>=SETTINGS.secure) return 'secure';
+  if(pct>=SETTINGS.developing) return 'developing';
+  return 'gap';
+}
+function statusLabel(st){ return {secure:'Secure',developing:'Developing',gap:'Gap',na:'Not assessed'}[st]; }
+
+// Aggregate maths results by skill (SkillCode may repeat -> combine)
+function computeMathsSkills(s, yearNum){
+  const bank = MATHS[yearNum];
+  const stored = DB.results[s.id].maths || {};
+  const bySkill = {};
+  bank.forEach(item=>{
+    const key='m'+item.q;
+    const rec = stored[key];
+    const skillKey = item.target; // group by the target text (skill mapping)
+    if(!bySkill[skillKey]) bySkill[skillKey] = {domain:item.domain, skillDesc:item.skill, target:item.target, earned:0, max:0, assessedCount:0, itemCount:0, gateway:!!item.gateway};
+    bySkill[skillKey].itemCount++;
+    if(rec && !rec.skipped && rec.score!==undefined && rec.score!==null){
+      bySkill[skillKey].earned += rec.score;
+      bySkill[skillKey].max += rec.max;
+      bySkill[skillKey].assessedCount++;
+    }
+  });
+  return Object.values(bySkill).map(sk=>{
+    const pct = sk.assessedCount>0 ? Math.round((sk.earned/sk.max)*100) : null;
+    return {...sk, pct, status: statusFor(pct), isolated: sk.itemCount===1 && sk.assessedCount===1, subject:'maths'};
+  });
+}
+function computeReadingSkills(s, yearNum){
+  const bank = READING[yearNum].items;
+  const stored = DB.results[s.id].reading || {};
+  const bySkill = {};
+  bank.forEach(item=>{
+    const key='r'+item.q;
+    const rec = stored[key];
+    const skillKey = item.skill+'::'+item.target;
+    if(!bySkill[skillKey]) bySkill[skillKey] = {domain:'Reading', skillDesc:item.skill, target:item.target, earned:0, max:0, assessedCount:0, itemCount:0};
+    bySkill[skillKey].itemCount++;
+    if(rec && !rec.skipped && rec.score!==undefined && rec.score!==null){ bySkill[skillKey].earned+=rec.score; bySkill[skillKey].max+=rec.max; bySkill[skillKey].assessedCount++; }
+  });
+  return Object.values(bySkill).map(sk=>{
+    const pct = sk.assessedCount>0 ? Math.round((sk.earned/sk.max)*100) : null;
+    return {...sk, pct, status: statusFor(pct), isolated: sk.itemCount===1 && sk.assessedCount===1, subject:'reading'};
+  });
+}
+function computeGrammarSkills(s, yearNum){
+  const bank = GRAMMAR[yearNum];
+  const stored = DB.results[s.id].grammar || {};
+  const bySkill = {};
+  bank.forEach(item=>{
+    const key='g'+item.q;
+    const rec = stored[key];
+    const skillKey = item.skill+'::'+item.target;
+    if(!bySkill[skillKey]) bySkill[skillKey] = {domain:'Grammar & Spelling', skillDesc:item.skill, target:item.target, earned:0, max:0, assessedCount:0, itemCount:0};
+    bySkill[skillKey].itemCount++;
+    if(rec && !rec.skipped && rec.score!==undefined && rec.score!==null){ bySkill[skillKey].earned+=rec.score; bySkill[skillKey].max+=rec.max; bySkill[skillKey].assessedCount++; }
+  });
+  return Object.values(bySkill).map(sk=>{
+    const pct = sk.assessedCount>0 ? Math.round((sk.earned/sk.max)*100) : null;
+    return {...sk, pct, status: statusFor(pct), isolated: sk.itemCount===1 && sk.assessedCount===1, subject:'grammar'};
+  });
+}
+function computeWriting(s, yearNum){
+  const stored = DB.results[s.id].writing || {};
+  return RUBRIC_AREAS.map(area=>{
+    const rating = stored[area];
+    return {domain:'Independent Writing', skillDesc:area, target:'Strengthen '+area.toLowerCase()+' in independent writing.', rating, status: rating? (rating>=3?'secure':rating===2?'developing':'gap') : 'na', subject:'writing'};
+  });
+}
+
+function domainSummary(skills){
+  const byDom = {};
+  skills.forEach(sk=>{
+    if(sk.pct===null) return;
+    if(!byDom[sk.domain]) byDom[sk.domain]={earned:0,max:0};
+    byDom[sk.domain].earned += sk.earned; byDom[sk.domain].max += sk.max;
+  });
+  return Object.entries(byDom).map(([domain,v])=>({domain, pct: Math.round((v.earned/v.max)*100), status: statusFor(Math.round((v.earned/v.max)*100))}));
+}
+
+/* =========================================================
+   RESULTS SCREEN
+   ========================================================= */
+function renderResults(){
+  const s = currentStudent();
+  if(!s) return noStudentSelected();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const mathsSkills = s.mathsRequired ? computeMathsSkills(s,yearNum) : [];
+  const readingSkills = s.englishRequired ? computeReadingSkills(s,yearNum) : [];
+  const grammarSkills = s.englishRequired ? computeGrammarSkills(s,yearNum) : [];
+  const writingSkills = s.englishRequired ? computeWriting(s,yearNum) : [];
+
+  function skillTable(title, skills, subjectKey){
+    if(!skills.length) return '';
+    return `<div class="card"><h2>${title}</h2>
+     <table><tr><th>Domain</th><th>Skill</th><th>Score</th><th>Status</th><th>High impact?</th></tr>
+     ${skills.map((sk,i)=>`<tr>
+       <td>${sk.domain}</td>
+       <td>${sk.skillDesc}${sk.isolated?' <span class="muted">(single-item screen — probe further)</span>':''}</td>
+       <td>${sk.pct===null? (sk.rating? sk.rating+'/4' : '—') : sk.pct+'%'}</td>
+       <td><span class="pill ${sk.status}">${statusLabel(sk.status)}${sk.isolated && sk.status!=='na' ? ' · Probe':''}</span></td>
+       <td><input type="checkbox" ${isHighImpact(s.id,subjectKey,i)?'checked':''} onchange="toggleHighImpact('${s.id}','${subjectKey}',${i},this.checked)"></td>
+     </tr>`).join('')}
+     </table></div>`;
+  }
+  const domSummary = [...domainSummary(mathsSkills), ...domainSummary(readingSkills), ...domainSummary(grammarSkills)];
+  const queue = markingQueue(s, yearNum);
+  const writingNeedsMarking = s.englishRequired && (DB.results[s.id].writing||{}).__piece && !RUBRIC_AREAS.every(a=>(DB.results[s.id].writing||{})[a]!=null);
+  const needsInputCount = queue.filter(q=>q.rec.score===undefined).length;
+
+  return `
+  <div class="card">
+    <h2>Results — ${s.name} <span class="chip">${s.yearGroup}</span></h2>
+    <p class="muted">Traffic-light analysis by skill. Secure ≥ ${SETTINGS.secure}% · Developing ${SETTINGS.developing}–${SETTINGS.secure-1}% · Gap &lt; ${SETTINGS.developing}%. Domain results = total marks earned ÷ total marks available in that domain.</p>
+    <div class="grid3">
+      ${domSummary.map(d=>`<div class="field"><label>${d.domain}</label><div class="pill ${d.status}" style="font-size:14px; padding:6px 14px;">${d.pct}% · ${statusLabel(d.status)}</div></div>`).join('')}
+    </div>
+  </div>
+  ${(queue.length || writingNeedsMarking) ? `<div class="card" style="border-left:4px solid var(--gold);">
+    <h2>Marking queue <span class="num">${queue.length + (writingNeedsMarking?1:0)}</span></h2>
+    <p class="muted">Every answer the pupil gave is listed here. Where the answer is exact (numbers, spellings, single correct forms) the mark is already filled in — just check it and move on. Open responses (Reading, and any grammar item needing the pupil's own words) are left blank for you to mark against the guidance shown. ${needsInputCount>0 ? `<strong>${needsInputCount} still need a mark from you.</strong>` : 'Everything here already has a mark — spot-check and override anything that looks wrong.'}</p>
+    ${queue.map(q=>`<div class="q-block">
+      <div class="q-head"><span class="q-num">${subjectLabel(q.sub)} · Q${q.item.num}</span>
+        <span>${q.rec.score!==undefined ? `<span class="pill ${q.rec.autoGraded?'secure':'developing'}">${q.rec.autoGraded?'System-marked':'Marked'} · ${q.rec.score}/${q.item.marks}</span>` : `<span class="pill gap">Needs marking</span>`}</span>
+      </div>
+      <div class="q-text">${q.item.text}</div>
+      <div class="muted" style="margin:6px 0;"><strong>Pupil's answer:</strong> ${q.rec.answerText}</div>
+      <details style="margin-bottom:8px;"><summary style="cursor:pointer; font-size:12.5px; color:var(--ink-soft); font-weight:600;">Mark scheme</summary><p class="muted" style="margin-top:6px;"><em>${q.item.answer}</em></p></details>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input class="mark-input" type="number" min="0" max="${q.item.marks}" placeholder="/${q.item.marks}" value="${q.rec.score!==undefined?q.rec.score:''}" id="qm_${q.sub}_${q.item.key}">
+        <button class="btn btn-gold" onclick="markQueueItem('${s.id}','${q.sub}','${q.item.key}',${q.item.marks})">${q.rec.score!==undefined?'Update mark':'Save mark'}</button>
+      </div>
+    </div>`).join('')}
+    ${writingNeedsMarking ? renderWritingMarking(s, yearNum) : ''}
+  </div>` : ''}
+  ${skillTable('Mathematics', mathsSkills, 'maths')}
+  ${skillTable('Reading', readingSkills, 'reading')}
+  ${skillTable('Grammar &amp; Spelling', grammarSkills, 'grammar')}
+  ${writingSkills.length ? `<div class="card"><h2>Independent Writing</h2>
+    <table><tr><th>Rubric area</th><th>Rating</th><th>Status</th></tr>
+    ${writingSkills.map(sk=>`<tr><td>${sk.skillDesc}</td><td>${sk.rating?sk.rating+'/4':'—'}</td><td><span class="pill ${sk.status}">${statusLabel(sk.status)}</span></td></tr>`).join('')}
+    </table></div>` : ''}
+  <div class="btn-row"><button class="btn btn-gold" onclick="goTo('TARGETS')">Generate target suggestions →</button></div>
+  `;
+}
+function markingQueue(s, yearNum){
+  const out = [];
+  ['maths','reading','grammar'].forEach(sub=>{
+    if(sub==='maths' && !s.mathsRequired) return;
+    if(sub!=='maths' && !s.englishRequired) return;
+    const items = getSubjectItems(sub, yearNum);
+    const stored = DB.results[s.id][sub] || {};
+    items.forEach(item=>{
+      const rec = stored[item.key];
+      if(rec && !rec.skipped && rec.answerText && rec.answerText.trim()){
+        out.push({sub, item, rec});
+      }
+    });
+  });
+  // items still needing a mark first, then already-marked ones for spot-checking
+  out.sort((a,b)=> (a.rec.score===undefined?0:1) - (b.rec.score===undefined?0:1));
+  return out;
+}
+function markQueueItem(sid, sub, key, max, overrideVal){
+  let v;
+  if(overrideVal!==undefined){ v = Number(overrideVal); }
+  else {
+    const el = document.getElementById('qm_'+sub+'_'+key);
+    v = el ? Number(el.value) : NaN;
+  }
+  if(isNaN(v)){ alert('Please enter a score.'); return; }
+  v = Math.max(0, Math.min(max, v));
+  const cur = DB.results[sid][sub][key];
+  DB.results[sid][sub][key] = {...cur, score:v, autoGraded:false, teacherMarked:true};
+  saveDB(); render();
+}
+function isHighImpact(sid,subjectKey,i){ return !!(DB.results[sid].__highImpact && DB.results[sid].__highImpact[subjectKey+'_'+i]); }
+function toggleHighImpact(sid,subjectKey,i,checked){
+  DB.results[sid].__highImpact = DB.results[sid].__highImpact || {};
+  DB.results[sid].__highImpact[subjectKey+'_'+i] = checked;
+  saveDB();
+}
+
+/* =========================================================
+   TARGET-SELECTION LOGIC
+   ========================================================= */
+function severityWeight(pct){
+  if(pct===null) return 0;
+  if(pct<40) return 3;
+  if(pct<60) return 2;
+  if(pct<80) return 1;
+  return 0;
+}
+function buildCandidates(s, yearNum, subjectGroup){
+  let skills = [];
+  if(subjectGroup==='Maths') skills = computeMathsSkills(s,yearNum).map((sk,i)=>({...sk, idx:i, subjectKey:'maths'}));
+  else {
+    const r = computeReadingSkills(s,yearNum).map((sk,i)=>({...sk, idx:i, subjectKey:'reading'}));
+    const g = computeGrammarSkills(s,yearNum).map((sk,i)=>({...sk, idx:i, subjectKey:'grammar'}));
+    skills = [...r, ...g];
+  }
+  const activeWordings = (DB.targets[s.id]||[]).map(t=>t.wording);
+  return skills
+    .filter(sk => sk.status==='gap' || sk.status==='developing')
+    .filter(sk => !activeWordings.includes(sk.target))
+    .map(sk=>{
+      const high = isHighImpact(s.id, sk.subjectKey, sk.idx);
+      const score = severityWeight(sk.pct) + (sk.gateway?2:0) + (high?2:0);
+      return {...sk, priority:score, high};
+    })
+    .sort((a,b)=> b.priority - a.priority)
+    .slice(0,3);
+}
+
+function renderTargets(){
+  const s = currentStudent();
+  if(!s) return noStudentSelected();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const mathsCand = s.mathsRequired ? buildCandidates(s,yearNum,'Maths') : [];
+  const engCand = s.englishRequired ? buildCandidates(s,yearNum,'English') : [];
+  const active = DB.targets[s.id] || [];
+  const writingLow = s.englishRequired ? computeWriting(s,yearNum).filter(w=>w.rating && w.rating<=2) : [];
+
+  function candidateCard(c, subjectLabel){
+    return `<div class="target-card">
+      <div class="rank">Priority score ${c.priority}</div>
+      <div class="target-meta">${c.domain} · currently ${c.pct===null?'not assessed':c.pct+'%'} (${statusLabel(c.status)})${c.gateway?' · gateway skill':''}${c.high?' · teacher-flagged high impact':''}</div>
+      <div class="target-wording">${c.target}</div>
+      <table style="margin:8px 0 12px;"><tr><th>Success criteria</th><th>Suggested strategies</th></tr>
+        <tr><td>${successCriteria(subjectLabel==='Maths'?'maths':'reading')}</td>
+        <td><ul style="margin:0 0 0 16px;">${getStrategies(subjectLabel, c.skillDesc+' '+c.target).map(x=>`<li>${x}</li>`).join('')}</ul></td></tr>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="approveTarget('${s.id}','${subjectLabel}', ${JSON.stringify(c).replace(/"/g,'&quot;')})">Approve</button>
+        <button class="btn btn-ghost" onclick="replaceTarget('${s.id}','${subjectLabel}', ${JSON.stringify(c).replace(/"/g,'&quot;')})">Replace wording</button>
+        <button class="btn btn-ghost" onclick="deferTarget()">Defer</button>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="card">
+    <h2>Targets — ${s.name} <span class="chip">${s.yearGroup}</span></h2>
+    <p class="muted">The system suggests up to three ranked candidate targets per subject. You must approve, replace or defer every suggestion — automation never makes the final educational judgement.</p>
+  </div>
+  ${s.mathsRequired ? `<div class="card"><h2>Suggested Maths targets</h2>${mathsCand.length? mathsCand.map(c=>candidateCard(c,'Maths')).join('') : `<p class="muted">No candidate maths gaps identified from current results (or all have already been approved).</p>`}</div>` : ''}
+  ${s.englishRequired ? `<div class="card"><h2>Suggested English targets (reading &amp; grammar)</h2>${engCand.length? engCand.map(c=>candidateCard(c,'English')).join('') : `<p class="muted">No candidate English gaps identified from current results (or all have already been approved).</p>`}</div>` : ''}
+  ${writingLow.length ? `<div class="card"><h2>Writing — rubric areas needing attention</h2>
+    <p class="muted">Writing targets are never auto-generated from one score. Review this alongside grammar evidence and teacher judgement, then add manually if appropriate.</p>
+    ${writingLow.map(w=>`<div class="target-card">
+      <div class="target-meta">Independent Writing · rated ${w.rating}/4</div>
+      <div class="target-wording">Strengthen ${w.skillDesc.toLowerCase()} in independent writing.</div>
+      <table style="margin:8px 0 12px;"><tr><th>Success criteria</th><th>Suggested strategies</th></tr>
+        <tr><td>${successCriteria('writing')}</td><td><ul style="margin:0 0 0 16px;">${getStrategies('writing',w.skillDesc).map(x=>`<li>${x}</li>`).join('')}</ul></td></tr></table>
+      <div class="btn-row"><button class="btn btn-gold" onclick='approveWritingTarget("${s.id}", ${JSON.stringify(w.skillDesc)})'>Approve as target</button></div>
+    </div>`).join('')}` : ''}
+  <div class="card">
+    <h2>Active targets <span class="num">${active.length}</span></h2>
+    ${active.length ? active.map((t,i)=>renderActiveTarget(s,t,i)).join('') : `<p class="muted">No targets approved yet.</p>`}
+  </div>
+  <div class="btn-row"><button class="btn btn-gold" onclick="goTo('REPORT')">Generate report →</button></div>
+  `;
+}
+
+function approveTarget(sid, subjectLabel, candidate){
+  DB.targets[sid] = DB.targets[sid] || [];
+  DB.targets[sid].push({
+    id: uid(), subject: subjectLabel, domain: candidate.domain, wording: candidate.target,
+    successCriteria: successCriteria(subjectLabel==='Maths'?'maths':'reading'),
+    strategies: getStrategies(subjectLabel, candidate.skillDesc+' '+candidate.target),
+    baseline: candidate.pct, startDate: new Date().toISOString().slice(0,10),
+    status:'Active', currentScore: candidate.pct, evidenceCount:0
+  });
+  saveDB(); render();
+}
+function approveWritingTarget(sid, areaName){
+  DB.targets[sid] = DB.targets[sid] || [];
+  DB.targets[sid].push({
+    id: uid(), subject:'English (Writing)', domain:'Independent Writing', wording:'Strengthen '+areaName.toLowerCase()+' in independent writing.',
+    successCriteria: successCriteria('writing'), strategies: getStrategies('writing', areaName),
+    baseline: null, startDate: new Date().toISOString().slice(0,10), status:'Active', currentScore:null, evidenceCount:0
+  });
+  saveDB(); render();
+}
+function replaceTarget(sid, subjectLabel, candidate){
+  const custom = prompt('Enter replacement target wording:', candidate.target);
+  if(!custom) return;
+  DB.targets[sid] = DB.targets[sid] || [];
+  DB.targets[sid].push({
+    id: uid(), subject: subjectLabel, domain: candidate.domain, wording: custom,
+    successCriteria: successCriteria(subjectLabel==='Maths'?'maths':'reading'),
+    strategies: getStrategies(subjectLabel, candidate.skillDesc+' '+candidate.target),
+    baseline: candidate.pct, startDate: new Date().toISOString().slice(0,10),
+    status:'Active', currentScore: candidate.pct, evidenceCount:0
+  });
+  saveDB(); render();
+}
+function deferTarget(){ /* no-op: suggestion simply not approved this session */ render(); }
+
+function renderActiveTarget(s, t, i){
+  return `<div class="target-card">
+    <div class="rank">${t.subject}</div>
+    <div class="target-meta">${t.domain} · baseline ${t.baseline===null?'—':t.baseline+'%'} · started ${t.startDate}</div>
+    <div class="target-wording">${t.wording}</div>
+    <table style="margin:8px 0 12px;"><tr><th>Success criteria</th><th>Suggested strategies</th></tr>
+      <tr><td>${t.successCriteria}</td><td><ul style="margin:0 0 0 16px;">${t.strategies.map(x=>`<li>${x}</li>`).join('')}</ul></td></tr></table>
+    <div class="grid3">
+      <div class="field"><label>Status</label><select class="status-select" onchange="setTargetStatus('${s.id}',${i},this.value)">
+        ${['Active','Achieved','Continue','Monitor','Replace','Paused','Closed'].map(o=>`<option ${t.status===o?'selected':''}>${o}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Add progress check — score</label><input type="number" id="pc_score_${i}" placeholder="e.g. 8"></div>
+      <div class="field"><label>out of / independence</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="pc_max_${i}" placeholder="10" style="width:60px;">
+          <select id="pc_ind_${i}"><option>Independent</option><option>Prompted</option><option>Heavily Supported</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="addProgressCheck('${s.id}',${i})">Log progress check</button>
+    <button class="btn btn-danger" onclick="removeTarget('${s.id}',${i})">Remove target</button></div>
+    ${(DB.progress[s.id]||[]).filter(p=>p.targetId===t.id).length ? `<table style="margin-top:10px;"><tr><th>Date</th><th>Score</th><th>Independence</th></tr>
+      ${(DB.progress[s.id]||[]).filter(p=>p.targetId===t.id).map(p=>`<tr><td>${p.date}</td><td>${p.pct}%</td><td>${p.independence}</td></tr>`).join('')}
+    </table>`:''}
+  </div>`;
+}
+function setTargetStatus(sid,i,val){ DB.targets[sid][i].status = val; saveDB(); }
+function addProgressCheck(sid,i){
+  const score = Number(document.getElementById('pc_score_'+i).value);
+  const max = Number(document.getElementById('pc_max_'+i).value);
+  const independence = document.getElementById('pc_ind_'+i).value;
+  if(!max){ alert('Please enter the maximum score.'); return; }
+  const t = DB.targets[sid][i];
+  DB.progress[sid] = DB.progress[sid] || [];
+  DB.progress[sid].push({targetId:t.id, date:new Date().toISOString().slice(0,10), pct:Math.round((score/max)*100), independence});
+  t.currentScore = Math.round((score/max)*100);
+  t.evidenceCount = (t.evidenceCount||0)+1;
+  saveDB(); render();
+}
+function removeTarget(sid,i){
+  if(!confirm('Remove this target?')) return;
+  DB.targets[sid].splice(i,1); saveDB(); render();
+}
+
+/* =========================================================
+   REPORT
+   ========================================================= */
+function buildSummaryText(s, yearNum, domSummary){
+  if(!domSummary.length) return `${s.name} has been registered for intervention assessment. Baseline results will appear here once assessments are entered.`;
+  const secureAreas = domSummary.filter(d=>d.status==='secure').map(d=>d.domain);
+  const gapAreas = domSummary.filter(d=>d.status==='gap' || d.status==='developing').map(d=>d.domain);
+  let txt = `${s.name} is working predominantly within ${s.yearGroup} expectations across several areas assessed. `;
+  if(secureAreas.length) txt += `Strengths were evident in ${secureAreas.slice(0,3).join(', ')}. `;
+  if(gapAreas.length) txt += `Areas identified for focused support include ${gapAreas.slice(0,3).join(', ')}. `;
+  txt += `This profile reflects performance on the ${s.yearGroup} diagnostic assessment and should be read alongside ongoing classroom teacher judgement.`;
+  return txt;
+}
+
+function renderReport(){
+  const s = currentStudent();
+  if(!s) return noStudentSelected();
+  const yearNum = parseInt(s.yearGroup.replace('Y',''));
+  const mathsSkills = s.mathsRequired ? computeMathsSkills(s,yearNum) : [];
+  const readingSkills = s.englishRequired ? computeReadingSkills(s,yearNum) : [];
+  const grammarSkills = s.englishRequired ? computeGrammarSkills(s,yearNum) : [];
+  const domSummary = [...domainSummary(mathsSkills), ...domainSummary(readingSkills), ...domainSummary(grammarSkills)];
+  const secureAreas = domSummary.filter(d=>d.status==='secure');
+  const devAreas = domSummary.filter(d=>d.status==='developing' || d.status==='gap');
+  const targets = DB.targets[s.id] || [];
+  const logoHtml = SCHOOL_LOGO_DATAURL ? `<img class="school-logo" src="${SCHOOL_LOGO_DATAURL}">` : `<div class="logo-fallback">RGS</div>`;
+  const today = new Date().toISOString().slice(0,10);
+
+  return `
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+    <div><h2 style="margin:0;">Report preview</h2><p class="muted" style="margin:4px 0 0;">Parent-facing baseline report for ${s.name}.</p></div>
+    <div class="btn-row" style="margin:0;">
+      <button class="btn btn-ghost" onclick="document.getElementById('logoInput').click()">Upload logo</button>
+      <button class="btn btn-gold" onclick="downloadReportPDF()">Download PDF</button>
+    </div>
+  </div>
+  <div id="reportRoot">
+  <div class="report-page">
+    <div class="report-header">
+      <div class="rh-left">${logoHtml}<div><div class="eyebrow">Reigate Grammar School · Riyadh</div><h2>Gap and Growth — Intervention Report</h2></div></div>
+      <div class="rh-right">Generated ${today}<br>Review cycle: ${SETTINGS.reviewWeeks} weeks</div>
+    </div>
+    <div class="report-body">
+      <div class="info-grid">
+        <div class="ig"><div class="lbl">Pupil</div><div class="val">${s.name}</div></div>
+        <div class="ig"><div class="lbl">Year / Class</div><div class="val">${s.yearGroup} ${s.class||''}</div></div>
+        <div class="ig"><div class="lbl">Assessment date</div><div class="val">${s.assessmentDate||'—'}</div></div>
+        <div class="ig"><div class="lbl">Assessor</div><div class="val">${s.assessor||'—'}</div></div>
+        <div class="ig"><div class="lbl">Subject(s)</div><div class="val">${s.subjectsLabel}</div></div>
+        <div class="ig"><div class="lbl">Review date</div><div class="val">${s.reviewDate||'—'}</div></div>
+        <div class="ig"><div class="lbl">Pupil ID</div><div class="val">${s.id}</div></div>
+        <div class="ig"><div class="lbl">Status</div><div class="val">${s.status||'Active'}</div></div>
+      </div>
+
+      <h3>Overall summary</h3>
+      <div class="summary-box">${buildSummaryText(s, yearNum, domSummary)}</div>
+
+      <h3>Strengths</h3>
+      ${secureAreas.length ? `<ul>${secureAreas.map(d=>`<li>${d.domain} — secure (${d.pct}%)</li>`).join('')}</ul>` : `<p class="muted">Further evidence is needed before strengths can be confirmed.</p>`}
+
+      <h3>Areas for development</h3>
+      ${devAreas.length ? `<ul>${devAreas.map(d=>`<li>${d.domain} — ${statusLabel(d.status).toLowerCase()} (${d.pct}%)</li>`).join('')}</ul>` : `<p class="muted">No significant gaps identified at this time.</p>`}
+
+      <h3>Priority targets, success criteria &amp; strategies</h3>
+      ${targets.length ? `<table><tr><th>Subject</th><th>Target</th><th>Success criteria</th><th>Suggested strategies</th></tr>
+        ${targets.map(t=>`<tr><td>${t.subject}</td><td>${t.wording}</td><td>${t.successCriteria}</td><td><ul style="margin:0 0 0 14px;">${t.strategies.map(x=>`<li>${x}</li>`).join('')}</ul></td></tr>`).join('')}
+      </table>` : `<p class="muted">No targets have been approved yet — visit the TARGETS screen.</p>`}
+
+      <h3>Baseline</h3>
+      ${targets.length ? `<table><tr><th>Target</th><th>Baseline</th><th>Current</th><th>Status</th></tr>
+        ${targets.map(t=>`<tr><td>${t.wording}</td><td>${t.baseline===null?'—':t.baseline+'%'}</td><td>${t.currentScore===null?'—':t.currentScore+'%'}</td><td>${t.status}</td></tr>`).join('')}
+      </table>` : ''}
+
+      <h3>Review</h3>
+      <p>This is a ${targets.length && targets.every(t=>t.evidenceCount>0) ? 'progress' : 'baseline'} report. Review date: <strong>${s.reviewDate||'to be confirmed'}</strong>. Targets will be reviewed as Achieved, Continue, Replace or Monitor at that point.</p>
+    </div>
+    <div class="report-footer">Internal reference only — Skill codes and Target IDs: ${targets.map(t=>t.id).join(', ')||'n/a'}. Generated by Gap and Growth, RGS Riyadh Inclusion Team.</div>
+  </div>
+  </div>
+  `;
+}
+
+async function downloadReportPDF(){
+  const el = document.querySelector('#reportRoot .report-page');
+  if(!el) return;
+  const btn = event.target; const origText = btn.textContent; btn.textContent = 'Preparing PDF…'; btn.disabled = true;
+  try{
+    const canvas = await html2canvas(el, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','mm','a4');
+    const pageWidth = 210, pageHeight = 297;
+    const imgWidth = pageWidth;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+    let heightLeft = imgHeight, position = 0;
+    pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+    heightLeft -= pageHeight;
+    while(heightLeft > 0){
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+      heightLeft -= pageHeight;
+    }
+    const s = currentStudent();
+    pdf.save(`Gap-and-Growth-Report-${(s?s.name:'pupil').replace(/\s+/g,'-')}.pdf`);
+  }catch(e){ console.error(e); alert('Something went wrong generating the PDF. Please try again.'); }
+  finally{ btn.textContent = origText; btn.disabled = false; }
+}
+</script>
+</body>
+</html>
